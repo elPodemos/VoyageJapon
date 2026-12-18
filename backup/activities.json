@@ -1,0 +1,116 @@
+[
+  {
+    "id": "0d58f2fc-3f15-425a-b4f4-49343bd503fc",
+    "name": "Art aquarium",
+    "description": null,
+    "category_id": "12833f7b-2e95-4ebb-aced-4898f7333e3e",
+    "lat": 35.6707772,
+    "lng": 139.7661131,
+    "address": "銀座三原通り, Ginza 4, Ginza, Arrondissement de Chūō, Tokyo, 104-0061, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/3tTWWfEe4fSmRkFH6",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@trainpal_official/video/7499879757979454742?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7499879757979454742"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T14:07:08.395143+00:00",
+    "updated_at": "2026-12-18T14:07:08.395143+00:00"
+  },
+  {
+    "id": "7819d1cc-137b-4331-8c89-f5fc72d71f4d",
+    "name": "TeamLabs BorderLess",
+    "description": null,
+    "category_id": "12833f7b-2e95-4ebb-aced-4898f7333e3e",
+    "lat": 35.6620689,
+    "lng": 139.7432671,
+    "address": "八幡通り, 麻布台ヒルズ, Toranomon, Arrondissement de Minato, Tokyo, 105-0001, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/169oKsWvnuVKSxWE9",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@ymh_films_/video/7463764098786905352?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7463764098786905352"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T14:13:39.402943+00:00",
+    "updated_at": "2026-12-18T14:13:39.402943+00:00"
+  },
+  {
+    "id": "7d9a4f3f-4dac-4caa-8030-3b17c77e3a30",
+    "name": "To-ji Temple",
+    "description": null,
+    "category_id": "0916366e-a493-4554-9f77-1e476ccf57ea",
+    "lat": 34.9803395,
+    "lng": 135.7476935,
+    "address": "Rue Kujō, 西九条比永城町, Arrondissement Sud, Kyoto, Préfecture de Kyoto, 601-8438, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/CiN3VDYXyJZomu6X8",
+    "tiktoks": [
+      {
+        "url": "https://vm.tiktok.com/ZGd4wk5ay/",
+        "videoId": "7716894659204648199"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T13:48:07.819442+00:00",
+    "updated_at": "2026-12-18T13:54:37.591757+00:00"
+  },
+  {
+    "id": "a140d2f1-9e21-4ddb-8e11-66a85407c79b",
+    "name": "Ryuonji Temple",
+    "description": null,
+    "category_id": "0916366e-a493-4554-9f77-1e476ccf57ea",
+    "lat": 35.0344943,
+    "lng": 135.7182634,
+    "address": "衣笠宇多野線, 龍安寺池ノ下町, 花園岡ノ本町, Arrondissement d'Ukyō, Kyoto, Préfecture de Kyoto, 616-0000, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/mXxAAtfznGjazU1f8",
+    "tiktoks": [
+      {
+        "url": "https://vm.tiktok.com/ZGd4wYPd3/",
+        "videoId": "7708705612879695125"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T14:02:57.288282+00:00",
+    "updated_at": "2026-12-18T14:02:57.288282+00:00"
+  },
+  {
+    "id": "a7253506-0f79-4f9b-9055-71b83f18f349",
+    "name": "Universal Studio",
+    "description": null,
+    "category_id": "8bdbd61c-5c60-433a-b614-652dcb278ac9",
+    "lat": 34.6656768,
+    "lng": 135.4323185,
+    "address": "桜島二丁目, 此花区, Osaka, Préfecture d'Osaka, 554-0031, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/iCiU4tbFYUiwAXPJ9",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@fannysnl/video/7585596175705738518?is_from_webapp=1&web_id=7675013152560252438",
+        "videoId": "7585596175705738518"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T14:05:55.552279+00:00",
+    "updated_at": "2026-12-18T14:05:55.552279+00:00"
+  },
+  {
+    "id": "d3f50f16-df4b-4249-ba11-b0c27fc659a1",
+    "name": "Café de la forêt Poème  vert",
+    "description": null,
+    "category_id": "6ed1f793-f058-465f-9856-61ef0fca7849",
+    "lat": 33.4930021,
+    "lng": 130.1787276,
+    "address": "川付, Itoshima, Préfecture de Fukuoka, 819-1155, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/2UbZr3GrQsNtRdan9",
+    "tiktoks": [
+      {
+        "url": "https://vm.tiktok.com/ZGd4wm1JB/",
+        "videoId": "7690541467982400789"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T13:53:42.49975+00:00",
+    "updated_at": "2026-12-18T13:53:42.49975+00:00"
+  }
+]
