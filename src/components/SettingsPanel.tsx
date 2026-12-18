@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { Category, Settings } from '../types';
+import type { Category, Profile, Settings } from '../types';
+import { Avatar } from './Social';
 import { getSupabase } from '../lib/supabase';
 import { check } from '../lib/data';
 import { Modal } from './Modal';
@@ -8,13 +9,16 @@ interface Props {
   settings: Settings;
   categories: Category[];
   usage: Map<string, number>;
+  profiles: Map<string, Profile>;
+  userId: string | null;
+  onMembersChanged: () => void;
   onClose: () => void;
   onSaved: () => void;
 }
 
 type Draft = Omit<Category, 'id'> & { id: string; isNew?: boolean };
 
-export function SettingsPanel({ settings, categories, usage, onClose, onSaved }: Props) {
+export function SettingsPanel({ settings, categories, usage, onClose, onSaved, profiles, userId, onMembersChanged }: Props) {
   const [title, setTitle] = useState(settings.trip_title);
   const [start, setStart] = useState(settings.trip_start);
   const [end, setEnd] = useState(settings.trip_end);
@@ -132,6 +136,69 @@ export function SettingsPanel({ settings, categories, usage, onClose, onSaved }:
       >
         + Nouvelle catégorie
       </button>
+
+      <Members profiles={profiles} userId={userId} onChanged={onMembersChanged} />
     </Modal>
+  );
+}
+
+/** Membres : toutes les personnes déjà connectées. L'interrupteur « Ami » leur permet de proposer des activités. */
+function Members({ profiles, userId, onChanged }: { profiles: Map<string, Profile>; userId: string | null; onChanged: () => void }) {
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  // Copie locale pour un retour immédiat sur l'interrupteur
+  const [friends, setFriends] = useState(() => new Map([...profiles].map(([id, p]) => [id, Boolean(p.is_friend)])));
+  const members = [...profiles].filter(([id]) => id !== userId);
+
+  async function toggle(id: string, value: boolean) {
+    setBusy(id);
+    setError(null);
+    try {
+      const supabase = await getSupabase();
+      check(await supabase.from('profiles').update({ is_friend: value }).eq('id', id).select('id').single());
+      setFriends(new Map(friends).set(id, value));
+      onChanged();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <>
+      <h3 className="section-title">
+        <span>Membres</span>
+        <span className="muted">{members.length}</span>
+      </h3>
+      <p className="hint">
+        Toutes les personnes qui se sont déjà connectées. Les <strong>amis</strong> peuvent proposer des activités, que tu
+        valides ensuite. Les autres peuvent seulement voter et commenter.
+      </p>
+      {members.length === 0 ? (
+        <p className="muted small">Personne d’autre ne s’est encore connecté.</p>
+      ) : (
+        <ul className="members">
+          {members.map(([id, p]) => {
+            const on = friends.get(id) ?? false;
+            return (
+              <li key={id}>
+                <Avatar profile={p} size={34} />
+                <span className="grow ellipsis">
+                  <strong>{p.name}</strong>
+                  <span className="muted small"> · {on ? 'Ami' : 'Visiteur'}</span>
+                </span>
+                <label className="switch" title={on ? 'Retirer le rôle ami' : 'Donner le rôle ami'}>
+                  <input type="checkbox" checked={on} disabled={busy === id} onChange={(e) => toggle(id, e.target.checked)} />
+                  <span className="switch-track" aria-hidden />
+                  <span className="sr-only">Ami</span>
+                </label>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {error && <p className="error">{error}</p>}
+    </>
   );
 }

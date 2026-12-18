@@ -27,6 +27,8 @@ export default function App() {
   const { session, isAdmin, signIn, signOut } = useAuth();
   const { data, error, loading, reload } = useAppData(session?.access_token ?? null);
   const userId = session?.user?.id ?? null;
+  const isFriend = Boolean(userId && data.profiles.get(userId)?.is_friend);
+  const canSuggest = !isAdmin && isFriend;
   const { mode, pref, setPref, theme, setTheme } = useTheme();
   const isDesktop = useIsDesktop();
 
@@ -289,7 +291,7 @@ export default function App() {
               </div>
             </>
           )}
-          {!isAdmin && session && (
+          {canSuggest && (
             <button className="btn-add" onClick={() => setEditing({ kind: 'activity', item: null })} aria-label="Proposer une activité" title="Proposer une activité">
               ＋
             </button>
@@ -297,6 +299,7 @@ export default function App() {
           <UserMenu
             session={session}
             isAdmin={isAdmin}
+            isFriend={isFriend}
             onSignIn={() => void signIn()}
             onSignOut={() => void signOut()}
             onOpenSettings={() => setEditing({ kind: 'settings' })}
@@ -331,7 +334,7 @@ export default function App() {
           initial={editing.item}
           categories={data.categories}
           maxRoutePosition={maxRoutePosition}
-          suggestBy={isAdmin ? null : userId}
+          suggestBy={canSuggest ? userId : null}
           onClose={() => setEditing(null)}
           onSaved={(id) => afterSave({ type: 'activity', id })}
         />
@@ -344,6 +347,9 @@ export default function App() {
           settings={data.settings}
           categories={data.categories}
           usage={usage}
+          profiles={data.profiles}
+          userId={userId}
+          onMembersChanged={() => void reload()}
           onClose={() => setEditing(null)}
           onSaved={() => afterSave(null)}
         />

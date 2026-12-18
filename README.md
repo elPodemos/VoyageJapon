@@ -50,7 +50,7 @@ supabase/
 2. **SQL Editor** : exécute dans l'ordre les fichiers de `supabase/migrations/` :
    `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance),
    `…003_priority_5_stars.sql` (importance sur 5 étoiles), `…004_social.sql` (villes, profils, votes,
-   suggestions, commentaires).
+   suggestions, commentaires), `…005_friends.sql` (rôle ami).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');
@@ -116,8 +116,9 @@ npm run dev
 - **Villes** : déduites du lieu (modifiables dans le formulaire) ; idées regroupées par ville, filtre par ville,
   rangée de boutons pour centrer la carte sur une ville. Les activités existantes sont complétées
   automatiquement quand l'admin ouvre le site.
-- **Visiteurs connectés** : votent (♥ « Ça me tente »), commentent, et proposent des activités (**＋**).
-  Les suggestions restent « en attente », visibles seulement par l'admin et leur auteur, jusqu'à
+- **Visiteurs connectés** : votent (♥ « Ça me tente ») et commentent.
+- **Amis** : l'admin coche qui est « Ami » dans Paramètres → Membres (personnes déjà connectées au
+  moins une fois). Seuls les amis voient **＋** pour proposer des activités. Les suggestions restent « en attente », visibles seulement par l'admin et leur auteur, jusqu'à
   validation (✓ Valider / ✕ Refuser dans la fiche).
 
 ## Sauvegardes
@@ -137,5 +138,5 @@ gardés en cache d'un déploiement à l'autre.
 Les profils publics ne contiennent que le nom et la photo Google (jamais l'email).
 La clé Supabase dans le front est publique par conception. Les écritures sont bloquées par les
 règles RLS : seule une session Google dont l'email est dans `public.admins` peut ajouter, modifier
-ou supprimer. La fonction `resolve-link` vérifie aussi que l'appelant est admin et n'accepte que
+ou supprimer. La fonction `resolve-link` vérifie aussi que l'appelant est admin ou ami et n'accepte que
 des domaines Google / TikTok.

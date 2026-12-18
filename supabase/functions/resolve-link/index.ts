@@ -1,6 +1,6 @@
 // Supabase Edge Function : résout les liens courts Google Maps / TikTok.
 // Le navigateur ne peut pas suivre ces redirections (CORS), d'où ce petit relais.
-// Réservé aux utilisateurs connectés, et limité aux domaines Google / TikTok (pas un proxy ouvert).
+// Réservé à l'admin et aux amis, et limité aux domaines Google / TikTok (pas un proxy ouvert).
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const CORS = {
@@ -93,11 +93,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'POST uniquement' }, 405);
 
-  // Vérifie que l'appelant est connecté (admin ou visiteur qui propose une activité)
-  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
-  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!);
-  const { data: auth } = await supabase.auth.getUser(token);
-  if (!auth?.user) return json({ error: 'connexion requise' }, 403);
+  // Vérifie que l'appelant est l'admin ou un ami (les seuls à pouvoir ajouter / proposer)
+  const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+  });
+  const { data: allowed } = await supabase.rpc('can_suggest');
+  if (allowed !== true) return json({ error: 'réservé à l’organisateur et aux amis' }, 403);
 
   let body: { url?: string; kind?: 'maps' | 'tiktok' };
   try {

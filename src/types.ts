@@ -83,6 +83,8 @@ export interface Place {
 export interface Profile {
   name: string;
   avatar_url: string | null;
+  /** rôle « ami » donné par l'admin : peut proposer des activités */
+  is_friend?: boolean;
 }
 
 export interface Vote {

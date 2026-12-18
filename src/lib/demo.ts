@@ -39,7 +39,10 @@ export const DEMO_DATA: AppData = {
     { activity_id: 'a6', user_id: 'u1', profiles: { name: 'Léa', avatar_url: null } },
   ],
   commentCounts: new Map([['a1', 2]]),
-  profiles: new Map(),
+  profiles: new Map([
+    ['u1', { name: 'Léa', avatar_url: null, is_friend: true }],
+    ['u2', { name: 'Tom', avatar_url: null, is_friend: false }],
+  ]),
   settings: { id: 1, trip_title: 'Voyage au Japon', trip_start: '2027-10-25', trip_end: '2027-11-14' },
   categories: cats.map(([id, name, emoji, color], i) => ({ id, name, emoji, color, sort_order: i })),
   activities: [

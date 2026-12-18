@@ -4,13 +4,14 @@ import type { Session } from '@supabase/supabase-js';
 interface Props {
   session: Session | null;
   isAdmin: boolean;
+  isFriend: boolean;
   onSignIn: () => void;
   onSignOut: () => void;
   onOpenSettings: () => void;
 }
 
 /** Bouton « Connexion », ou photo Google + menu (Paramètres pour l'admin, Déconnexion). */
-export function UserMenu({ session, isAdmin, onSignIn, onSignOut, onOpenSettings }: Props) {
+export function UserMenu({ session, isAdmin, isFriend, onSignIn, onSignOut, onOpenSettings }: Props) {
   const [open, setOpen] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -56,7 +57,9 @@ export function UserMenu({ session, isAdmin, onSignIn, onSignOut, onOpenSettings
           <div className="user-info">
             <strong>{name}</strong>
             {session.user.email && <span className="muted">{session.user.email}</span>}
-            <span className={'role-chip' + (isAdmin ? ' admin' : '')}>{isAdmin ? 'Organisateur' : 'Visiteur'}</span>
+            <span className={'role-chip' + (isAdmin ? ' admin' : isFriend ? ' friend' : '')}>
+              {isAdmin ? 'Organisateur' : isFriend ? 'Ami' : 'Visiteur'}
+            </span>
           </div>
           {isAdmin && (
             <button

@@ -46,7 +46,7 @@ export function useAppData(accessToken: string | null) {
         restSelect<Accommodation>('accommodations', 'select=*&order=check_in.asc.nullslast', t),
         optional(restSelect<Vote>('activity_votes', 'select=activity_id,user_id,profiles(name,avatar_url)&order=created_at.asc', t)),
         optional(restSelect<{ activity_id: string }>('activity_comments', 'select=activity_id', t)),
-        optional(restSelect<Profile & { id: string }>('profiles', 'select=id,name,avatar_url', t)),
+        optional(restSelect<Profile & { id: string }>('profiles', 'select=id,name,avatar_url,is_friend&order=name.asc', t)),
       ]);
       const counts = new Map<string, number>();
       cm.forEach((x) => counts.set(x.activity_id, (counts.get(x.activity_id) ?? 0) + 1));
