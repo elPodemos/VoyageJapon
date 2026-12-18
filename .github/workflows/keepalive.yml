@@ -1,0 +1,21 @@
+# Un projet Supabase gratuit est mis en pause après 7 jours sans activité.
+# Cette tâche fait une petite lecture tous les 5 jours pour l'éviter.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '0 6 */5 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lecture de la table settings
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          curl --fail --silent --show-error \
+            -H "apikey: $KEY" \
+            "$URL/rest/v1/settings?select=id"

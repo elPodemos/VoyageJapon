@@ -1,0 +1,6 @@
+# Config minimale pour la CLI Supabase (supabase link / db push / functions deploy)
+project_id = "voyage-japon"
+
+[functions.resolve-link]
+# La fonction vérifie elle-même que l'appelant est admin (compatible nouvelles clés Supabase)
+verify_jwt = false
