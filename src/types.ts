@@ -43,6 +43,10 @@ export interface Activity {
   google_maps_url: string | null;
   tiktoks: TikTokLink[];
   route_position: number | null;
+  city?: string | null;
+  /** 'pending' = suggestion d'un visiteur, en attente de validation */
+  status?: 'approved' | 'pending';
+  suggested_by?: string | null;
   /** 1 à 5 étoiles (5 = incontournable) ; absent avant la migration */
   priority?: Priority;
   created_at: string;
@@ -73,4 +77,29 @@ export interface Place {
   lng: number;
   address: string | null;
   google_maps_url: string | null;
+  city?: string | null;
+}
+
+export interface Profile {
+  name: string;
+  avatar_url: string | null;
+}
+
+export interface Vote {
+  activity_id: string;
+  user_id: string;
+  profiles: Profile | null;
+}
+
+export interface Comment {
+  id: string;
+  activity_id: string;
+  user_id: string;
+  body: string;
+  created_at: string;
+  profiles: Profile | null;
+}
+
+export function isPending(a: { status?: string | null }) {
+  return a.status === 'pending';
 }

@@ -7,15 +7,17 @@ interface Props {
   filters: Filters;
   setFilters: (f: Filters) => void;
   categories: Category[];
+  /** villes connues, avec leur nombre d'activités */
+  cities: [string, number][];
 }
 
 function toggle<T>(list: T[], v: T): T[] {
   return list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
 }
 
-export function FilterBar({ filters, setFilters, categories }: Props) {
+export function FilterBar({ filters, setFilters, categories, cities }: Props) {
   const [open, setOpen] = useState(false);
-  const chipCount = filters.categories.length + filters.priorities.length;
+  const chipCount = filters.categories.length + filters.priorities.length + filters.cities.length;
   const any = activeFilterCount(filters) > 0;
 
   return (
@@ -47,6 +49,31 @@ export function FilterBar({ filters, setFilters, categories }: Props) {
 
       {open && (
         <div className="filter-panel">
+          <div className="filter-label">Trier les idées par</div>
+          <div className="segmented full" role="group" aria-label="Tri">
+            <button className={filters.sort === 'priority' ? 'active' : ''} onClick={() => setFilters({ ...filters, sort: 'priority' })}>
+              ★ Importance
+            </button>
+            <button className={filters.sort === 'votes' ? 'active' : ''} onClick={() => setFilters({ ...filters, sort: 'votes' })}>
+              ♥ Les plus votées
+            </button>
+          </div>
+          {cities.length > 1 && (
+            <>
+              <div className="filter-label">Villes</div>
+              <div className="chips">
+                {cities.map(([city, n]) => (
+                  <button
+                    key={city}
+                    className={'chip' + (filters.cities.includes(city) ? ' active' : '')}
+                    onClick={() => setFilters({ ...filters, cities: toggle(filters.cities, city) })}
+                  >
+                    {city} <span className="muted">{n}</span>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
           <div className="filter-label">Importance</div>
           <div className="chips">
             {PRIORITIES.map((p) => (
@@ -73,7 +100,7 @@ export function FilterBar({ filters, setFilters, categories }: Props) {
             ))}
           </div>
           {any && (
-            <button className="btn-ghost" onClick={() => setFilters({ query: '', categories: [], priorities: [] })}>
+            <button className="btn-ghost" onClick={() => setFilters({ ...filters, query: '', categories: [], priorities: [], cities: [] })}>
               Tout effacer
             </button>
           )}

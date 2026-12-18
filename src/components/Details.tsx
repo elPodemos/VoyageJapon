@@ -1,4 +1,5 @@
-import { priorityLabel, priorityOf, type Accommodation, type Activity, type Category, type Priority } from '../types';
+import { isPending, priorityLabel, priorityOf, type Accommodation, type Activity, type Category, type Priority, type Profile, type Vote } from '../types';
+import { Comments, VoteButton } from './Social';
 import { Stars } from './Stars';
 import { directionsUrl, formatDate, nights } from '../lib/format';
 import { TikTokCarousel } from './TikTokCarousel';
@@ -8,12 +9,23 @@ interface ActivityProps {
   category: Category | undefined;
   step: number | null;
   isAdmin: boolean;
+  userId: string | null;
+  votes: Vote[];
+  suggester: Profile | undefined;
   onBack: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onToggleVote: (voted: boolean) => Promise<void>;
+  onApprove: () => void;
+  onWithdraw: () => void;
+  onRequireLogin: () => void;
+  onCommentsChanged: () => void;
 }
 
-export function ActivityDetail({ activity: a, category, step, isAdmin, onBack, onEdit, onDelete }: ActivityProps) {
+export function ActivityDetail(p: ActivityProps) {
+  const { activity: a, category, step, isAdmin, onBack, onEdit, onDelete } = p;
+  const pending = isPending(a);
+  const mine = Boolean(p.userId && a.suggested_by === p.userId);
   return (
     <div className="detail">
       <div className="detail-top">
@@ -46,6 +58,33 @@ export function ActivityDetail({ activity: a, category, step, isAdmin, onBack, o
         </div>
       </div>
 
+      {pending && (
+        <div className="pending-box">
+          <div>
+            <strong>提案 · Suggestion en attente</strong>
+            <span className="muted"> · proposée par {p.suggester?.name ?? (mine ? 'toi' : 'un visiteur')}</span>
+          </div>
+          {isAdmin ? (
+            <div className="row gap-s wrap">
+              <button className="btn-primary" onClick={p.onApprove}>
+                ✓ Valider
+              </button>
+              <button className="btn-secondary" onClick={onDelete}>
+                ✕ Refuser
+              </button>
+            </div>
+          ) : (
+            mine && (
+              <button className="btn-secondary" onClick={p.onWithdraw}>
+                Retirer ma suggestion
+              </button>
+            )
+          )}
+        </div>
+      )}
+
+      {a.city && <p className="city-line">📍 {a.city}</p>}
+
       {a.address && <p className="address">{a.address}</p>}
 
       <div className="row gap-s wrap">
@@ -61,7 +100,13 @@ export function ActivityDetail({ activity: a, category, step, isAdmin, onBack, o
 
       {a.description && <p className="description">{a.description}</p>}
 
+      {!pending && <VoteButton votes={p.votes} userId={p.userId} onToggle={p.onToggleVote} onRequireLogin={p.onRequireLogin} />}
+
       <TikTokCarousel items={a.tiktoks ?? []} />
+
+      {!pending && (
+        <Comments activityId={a.id} userId={p.userId} isAdmin={isAdmin} onRequireLogin={p.onRequireLogin} onChanged={p.onCommentsChanged} />
+      )}
     </div>
   );
 }

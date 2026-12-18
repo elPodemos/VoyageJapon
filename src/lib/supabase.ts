@@ -30,10 +30,11 @@ export function hasStoredSession() {
 }
 
 /** Lecture publique via l'API REST de Supabase (PostgREST), sans la librairie. */
-export async function restSelect<T>(table: string, query: string): Promise<T[]> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-    headers: { apikey: SUPABASE_KEY, Accept: 'application/json' },
-  });
+export async function restSelect<T>(table: string, query: string, accessToken?: string | null): Promise<T[]> {
+  const headers: Record<string, string> = { apikey: SUPABASE_KEY, Accept: 'application/json' };
+  // Connecté : on lit avec son identité (l'admin voit les suggestions, chacun voit les siennes)
+  if (accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, { headers });
   if (!res.ok) {
     let message = `Erreur ${res.status}`;
     try {

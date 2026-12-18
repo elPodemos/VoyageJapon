@@ -3,18 +3,17 @@ import { maplibregl } from '../lib/maplibre';
 import { type Map as MLMap, type Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster, { type ClusterProperties } from 'supercluster';
-import { priorityOf, type Accommodation, type Activity, type Category } from '../types';
+import { isPending, priorityOf, type Accommodation, type Activity, type Category } from '../types';
 import { applyMapTheme, JAPAN_BOUNDS, MAP_STYLE_URL } from '../lib/mapStyle';
 import type { ThemeName } from '../lib/theme';
 
 export type Selection = { type: 'activity' | 'hotel'; id: string } | null;
 export type Bounds = [number, number, number, number]; // w, s, e, n
 
-export interface FocusRequest {
-  lat: number;
-  lng: number;
-  key: number;
-}
+export type FocusRequest =
+  | { lat: number; lng: number; key: number }
+  /** cadrer plusieurs points (ex. toutes les activités d'une ville) */
+  | { points: [number, number][]; key: number };
 
 interface Props {
   /** activités affichées (filtrées) */
@@ -132,6 +131,7 @@ export function MapView(props: Props) {
       props.activities.forEach((a) => b.extend([a.lng, a.lat]));
       props.accommodations.forEach((h) => b.extend([h.lng, h.lat]));
       const { inset } = latest.current;
+      map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
       map.fitBounds(b, { padding: { top: 90, right: 50, bottom: 40 + inset.bottom, left: 40 + inset.left }, maxZoom: 13, duration: 0 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -182,18 +182,21 @@ export function MapView(props: Props) {
         const isSel = selected?.type === 'activity' && selected.id === a.id;
         const step = showRoute ? routeIndex.get(a.id) : undefined;
         const star = priorityOf(a) === 5;
-        const sig = [cat?.emoji, cat?.color, isSel, step, star, a.name, a.lat, a.lng].join('|');
+        const pending = isPending(a);
+        const sig = [cat?.emoji, cat?.color, isSel, step, star, pending, a.name, a.lat, a.lng].join('|');
         const key = `a:${a.id}`;
         next.add(key);
         const existing = markers.current.get(key);
         if (existing && existing.sig === sig) continue;
         existing?.marker.remove();
 
+        // Ancre (positionnée par MapLibre via `transform`) + pin dessiné à l'intérieur,
+        // qu'on peut agrandir sans perturber le positionnement.
         const el = document.createElement('button');
-        el.className = 'pin' + (isSel ? ' is-selected' : '');
-        el.style.setProperty('--pin-color', cat?.color ?? '#6b5e50');
+        el.className = 'pin-anchor';
         el.setAttribute('aria-label', a.name);
-        el.innerHTML = `<span class="pin-emoji"></span>${step ? `<span class="pin-step">${step}</span>` : ''}${star ? '<span class="pin-star" title="Incontournable">★</span>' : ''}`;
+        el.innerHTML = `<span class="pin${isSel ? ' is-selected' : ''}${pending ? ' is-pending' : ''}"><span class="pin-emoji"></span>${step ? `<span class="pin-step">${step}</span>` : ''}${star ? '<span class="pin-star" title="Incontournable">★</span>' : ''}</span>`;
+        (el.firstElementChild as HTMLElement).style.setProperty('--pin-color', cat?.color ?? '#6b5e50');
         el.querySelector('.pin-emoji')!.textContent = cat?.emoji ?? '📍';
         el.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -252,13 +255,19 @@ export function MapView(props: Props) {
   // ---------- Centrage demandé (clic dans la liste) ----------
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !props.focus) return;
-    map.easeTo({
-      center: [props.focus.lng, props.focus.lat],
-      zoom: Math.max(map.getZoom(), 14),
-      padding: { left: props.inset.left, bottom: props.inset.bottom, top: 60, right: 0 },
-      duration: 700,
-    });
+    const f = props.focus;
+    if (!map || !f) return;
+    const padding = { left: props.inset.left, bottom: props.inset.bottom, top: 60, right: 0 };
+    if ('points' in f) {
+      if (f.points.length === 0) return;
+      const b = new maplibregl.LngLatBounds();
+      f.points.forEach((pt) => b.extend(pt));
+      // MapLibre garde la marge du dernier mouvement : on repart de zéro pour un cadrage exact
+      map.setPadding({ top: 0, right: 0, bottom: 0, left: 0 });
+      map.fitBounds(b, { padding: { ...padding, left: padding.left + 40, bottom: padding.bottom + 40, top: 100, right: 50 }, maxZoom: 14, duration: 800 });
+      return;
+    }
+    map.easeTo({ center: [f.lng, f.lat], zoom: Math.max(map.getZoom(), 14), padding, duration: 700 });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.focus]);
 

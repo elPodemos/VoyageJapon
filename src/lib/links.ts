@@ -44,21 +44,39 @@ export interface SearchResult extends Place {
   suggestedName: string | null;
 }
 
+type OsmAddress = Record<string, string | undefined>;
+
+/**
+ * Ville à partir d'une adresse OpenStreetMap.
+ * Les 23 arrondissements de Tokyo sont des « villes » dans OSM : on les regroupe sous « Tokyo ».
+ */
+export function cityFromOsm(a: OsmAddress | undefined): string | null {
+  if (!a) return null;
+  const pref = a.state ?? a.province ?? '';
+  if (/tokyo|tōkyō|東京/i.test(pref) && !a.town && !a.village) return 'Tokyo';
+  const raw = a.city ?? a.town ?? a.village ?? a.municipality ?? a.county ?? pref;
+  if (!raw) return null;
+  // « Kyoto-shi », « Hakone-machi »… -> « Kyoto », « Hakone »
+  return raw.replace(/[-\s](shi|ku|machi|cho|chō|mura|son)$/i, '').trim() || null;
+}
+
 export async function searchAddress(query: string): Promise<SearchResult[]> {
   const params = new URLSearchParams({
     q: query,
     format: 'jsonv2',
     countrycodes: 'jp',
     'accept-language': 'fr',
+    addressdetails: '1',
     limit: '6',
   });
   const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`);
   if (!res.ok) throw new Error('La recherche d’adresse a échoué, réessaie dans un instant.');
-  const rows = (await res.json()) as { lat: string; lon: string; display_name: string; name?: string }[];
+  const rows = (await res.json()) as { lat: string; lon: string; display_name: string; name?: string; address?: OsmAddress }[];
   return rows.map((r) => ({
     lat: parseFloat(r.lat),
     lng: parseFloat(r.lon),
     address: r.display_name,
+    city: cityFromOsm(r.address),
     google_maps_url: null,
     label: r.display_name,
     suggestedName: r.name || null,
@@ -66,15 +84,22 @@ export async function searchAddress(query: string): Promise<SearchResult[]> {
 }
 
 /** Adresse lisible à partir de coordonnées (utilisé pour les liens Google Maps). */
-export async function reverseGeocode(lat: number, lng: number): Promise<string | null> {
+export async function reverseGeocode(lat: number, lng: number): Promise<{ address: string | null; city: string | null }> {
   try {
-    const params = new URLSearchParams({ lat: String(lat), lon: String(lng), format: 'jsonv2', 'accept-language': 'fr', zoom: '17' });
+    const params = new URLSearchParams({
+      lat: String(lat),
+      lon: String(lng),
+      format: 'jsonv2',
+      'accept-language': 'fr',
+      addressdetails: '1',
+      zoom: '17',
+    });
     const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${params}`);
-    if (!res.ok) return null;
+    if (!res.ok) return { address: null, city: null };
     const r = await res.json();
-    return r.display_name ?? null;
+    return { address: r.display_name ?? null, city: cityFromOsm(r.address) };
   } catch {
-    return null;
+    return { address: null, city: null };
   }
 }
 
@@ -89,11 +114,12 @@ export async function placeFromGoogleMaps(url: string): Promise<SearchResult[]> 
     name = r.name ?? name;
   }
   if (coords) {
-    const address = await reverseGeocode(coords.lat, coords.lng);
+    const { address, city } = await reverseGeocode(coords.lat, coords.lng);
     return [
       {
         ...coords,
         address,
+        city,
         google_maps_url: url,
         label: name ?? address ?? `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}`,
         suggestedName: name,

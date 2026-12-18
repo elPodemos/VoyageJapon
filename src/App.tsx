@@ -4,7 +4,8 @@ import { useAuth } from './lib/auth';
 import { useTheme } from './lib/theme';
 import { getSupabase } from './lib/supabase';
 import { tripStatus } from './lib/format';
-import type { Accommodation, Activity } from './types';
+import { isPending, type Accommodation, type Activity } from './types';
+import { useCityBackfill } from './lib/cityBackfill';
 import { MapView, type Bounds, type FocusRequest, type Selection } from './components/MapView';
 import { ActivityList } from './components/ActivityList';
 import { ActivityDetail, HotelDetail } from './components/Details';
@@ -18,13 +19,14 @@ import { Sheet, useIsDesktop, type Snap } from './components/Sheet';
 import { AppearanceMenu } from './components/AppearanceMenu';
 import { UserMenu } from './components/UserMenu';
 import { FilterBar } from './components/FilterBar';
-import { matchesFilters, NO_FILTERS, normalize, type Filters } from './lib/filters';
+import { cityOf, hidesHotels, matchesFilters, NO_CITY, NO_FILTERS, normalize, type Filters } from './lib/filters';
 
 type Editing = { kind: 'activity'; item: Activity | null } | { kind: 'hotel'; item: Accommodation | null } | { kind: 'settings' } | null;
 
 export default function App() {
-  const { data, error, loading, reload } = useAppData();
   const { session, isAdmin, signIn, signOut } = useAuth();
+  const { data, error, loading, reload } = useAppData(session?.access_token ?? null);
+  const userId = session?.user?.id ?? null;
   const { mode, pref, setPref, theme, setTheme } = useTheme();
   const isDesktop = useIsDesktop();
 
@@ -47,7 +49,7 @@ export default function App() {
   );
   // Hébergements : masqués si filtre catégorie / importance, sinon filtrés par la recherche (comme la liste)
   const visibleHotels = useMemo(() => {
-    if (filters.categories.length || filters.priorities.length) return [];
+    if (hidesHotels(filters)) return [];
     const q = normalize(filters.query.trim());
     return q ? data.accommodations.filter((h) => normalize(h.name).includes(q)) : data.accommodations;
   }, [data.accommodations, filters]);
@@ -60,6 +62,19 @@ export default function App() {
     [data.activities],
   );
   const routeIds = routeEdit ?? savedRouteIds;
+  const approvedActivities = useMemo(() => data.activities.filter((a) => !isPending(a)), [data.activities]);
+  const voteCounts = useMemo(() => {
+    const m = new Map<string, number>();
+    data.votes.forEach((v) => m.set(v.activity_id, (m.get(v.activity_id) ?? 0) + 1));
+    return m;
+  }, [data.votes]);
+  // Villes connues, de la plus fournie à la moins fournie
+  const cities = useMemo(() => {
+    const m = new Map<string, number>();
+    approvedActivities.forEach((a) => cityOf(a) !== NO_CITY && m.set(cityOf(a), (m.get(cityOf(a)) ?? 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'fr'));
+  }, [approvedActivities]);
+  const cityProgress = useCityBackfill(isAdmin && !loading, data.activities, () => void reload());
   const maxRoutePosition = data.activities.reduce((m, a) => Math.max(m, a.route_position ?? 0), 0);
   const usage = useMemo(() => {
     const m = new Map<string, number>();
@@ -97,6 +112,29 @@ export default function App() {
     await reload();
   }
 
+  async function toggleVote(activityId: string, voted: boolean) {
+    const supabase = await getSupabase();
+    const { error } = voted
+      ? await supabase.from('activity_votes').delete().eq('activity_id', activityId).eq('user_id', userId!)
+      : await supabase.from('activity_votes').insert({ activity_id: activityId });
+    if (error) throw new Error(error.message);
+    await reload();
+  }
+
+  async function approve(a: Activity) {
+    const supabase = await getSupabase();
+    const { error } = await supabase.from('activities').update({ status: 'approved' }).eq('id', a.id);
+    if (error) return alert(error.message);
+    await reload();
+  }
+
+  function zoomCity(city: string) {
+    const pts = approvedActivities.filter((a) => cityOf(a) === city).map((a) => [a.lng, a.lat] as [number, number]);
+    setFocus({ points: pts, key: Date.now() });
+    setOnlyVisible(true);
+    if (!isDesktop) setSnap('peek');
+  }
+
   const afterSave = async (sel: Selection) => {
     setEditing(null);
     await reload();
@@ -110,7 +148,7 @@ export default function App() {
   if (routeEdit) {
     panel = (
       <RouteEditor
-        activities={data.activities}
+        activities={approvedActivities}
         categories={categories}
         routeIds={routeEdit}
         onPreview={setRouteEdit}
@@ -130,9 +168,17 @@ export default function App() {
         category={selActivity.category_id ? categories.get(selActivity.category_id) : undefined}
         step={step >= 0 ? step + 1 : null}
         isAdmin={isAdmin}
+        userId={userId}
+        votes={data.votes.filter((v) => v.activity_id === selActivity.id)}
+        suggester={selActivity.suggested_by ? data.profiles.get(selActivity.suggested_by) : undefined}
         onBack={() => setSelected(null)}
         onEdit={() => setEditing({ kind: 'activity', item: selActivity })}
         onDelete={() => remove('activities', selActivity.id, selActivity.name)}
+        onToggleVote={(voted) => toggleVote(selActivity.id, voted)}
+        onApprove={() => approve(selActivity)}
+        onWithdraw={() => remove('activities', selActivity.id, selActivity.name)}
+        onRequireLogin={() => void signIn()}
+        onCommentsChanged={() => void reload()}
       />
     );
   } else if (selHotel) {
@@ -151,7 +197,11 @@ export default function App() {
         activities={visibleActivities}
         totalCount={data.activities.length}
         filters={filters}
-        filterBar={<FilterBar filters={filters} setFilters={setFilters} categories={data.categories} />}
+        filterBar={<FilterBar filters={filters} setFilters={setFilters} categories={data.categories} cities={cities} />}
+        voteCounts={voteCounts}
+        commentCounts={data.commentCounts}
+        cities={cities}
+        onZoomCity={zoomCity}
         accommodations={data.accommodations}
         categories={categories}
         routeIds={savedRouteIds}
@@ -167,8 +217,8 @@ export default function App() {
   return (
     <div className="app">
       <MapView
-        activities={routeEdit ? data.activities : visibleActivities}
-        routeActivities={data.activities}
+        activities={routeEdit ? approvedActivities : visibleActivities}
+        routeActivities={approvedActivities}
         categories={categories}
         accommodations={visibleHotels}
         routeIds={routeIds}
@@ -239,6 +289,11 @@ export default function App() {
               </div>
             </>
           )}
+          {!isAdmin && session && (
+            <button className="btn-add" onClick={() => setEditing({ kind: 'activity', item: null })} aria-label="Proposer une activité" title="Proposer une activité">
+              ＋
+            </button>
+          )}
           <UserMenu
             session={session}
             isAdmin={isAdmin}
@@ -249,6 +304,13 @@ export default function App() {
         </div>
       </header>
 
+      {cityProgress && (
+        <div className="banner">
+          <span>
+            Calcul des villes : {cityProgress.done} / {cityProgress.total}
+          </span>
+        </div>
+      )}
       {error && !bannerClosed && (
         <div className="banner error">
           <span>{error}</span>
@@ -269,6 +331,7 @@ export default function App() {
           initial={editing.item}
           categories={data.categories}
           maxRoutePosition={maxRoutePosition}
+          suggestBy={isAdmin ? null : userId}
           onClose={() => setEditing(null)}
           onSaved={(id) => afterSave({ type: 'activity', id })}
         />

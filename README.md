@@ -49,7 +49,8 @@ supabase/
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
 2. **SQL Editor** : exécute dans l'ordre les fichiers de `supabase/migrations/` :
    `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance),
-   `…003_priority_5_stars.sql` (importance sur 5 étoiles).
+   `…003_priority_5_stars.sql` (importance sur 5 étoiles), `…004_social.sql` (villes, profils, votes,
+   suggestions, commentaires).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');
@@ -71,7 +72,9 @@ supabase/
 1. **Edge Functions → Deploy a new function → Via Editor**, nom : `resolve-link`.
 2. Colle le contenu de `supabase/functions/resolve-link/index.ts` → **Deploy function**.
 3. Dans les réglages de la fonction, désactive **Enforce JWT verification**
-   (la fonction vérifie elle-même que l'appelant est admin).
+   (la fonction vérifie elle-même que l'appelant est connecté).
+
+À chaque modification de `index.ts`, recolle le code et redéploie.
 
 Ou avec la CLI (bloquée par Smart App Control sur Windows 11, le binaire n'étant pas signé) :
 
@@ -110,6 +113,12 @@ npm run dev
 - **◐** : thème Washi / Sakura et mode auto / clair / sombre (mémorisé sur l'appareil).
 - **Recherche & Filtres** (en haut de la liste) : par texte, catégorie et importance ; la carte suit.
 - **Importance** : de 1 à 5 étoiles ; 5 = Incontournable (étoile dorée sur le pin).
+- **Villes** : déduites du lieu (modifiables dans le formulaire) ; idées regroupées par ville, filtre par ville,
+  rangée de boutons pour centrer la carte sur une ville. Les activités existantes sont complétées
+  automatiquement quand l'admin ouvre le site.
+- **Visiteurs connectés** : votent (♥ « Ça me tente »), commentent, et proposent des activités (**＋**).
+  Les suggestions restent « en attente », visibles seulement par l'admin et leur auteur, jusqu'à
+  validation (✓ Valider / ✕ Refuser dans la fiche).
 
 ## Sauvegardes
 
@@ -125,6 +134,7 @@ gardés en cache d'un déploiement à l'autre.
 
 ## Sécurité
 
+Les profils publics ne contiennent que le nom et la photo Google (jamais l'email).
 La clé Supabase dans le front est publique par conception. Les écritures sont bloquées par les
 règles RLS : seule une session Google dont l'email est dans `public.admins` peut ajouter, modifier
 ou supprimer. La fonction `resolve-link` vérifie aussi que l'appelant est admin et n'accepte que

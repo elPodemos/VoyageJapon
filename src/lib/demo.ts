@@ -2,6 +2,7 @@
 import type { AppData } from './data';
 import type { Priority } from '../types';
 
+const DEMO_CITY: Record<string, string> = { a1: 'Tokyo', a2: 'Tokyo', a3: 'Tokyo', a4: 'Tokyo', a5: 'Hakone', a6: 'Kyoto', a7: 'Kyoto', a8: 'Osaka', a9: 'Nara' };
 const DEMO_PRIORITY: Record<string, Priority> = { a1: 5, a2: 5, a6: 5, a3: 4, a7: 4, a4: 1, a9: 2 };
 
 const cats = [
@@ -24,11 +25,21 @@ const act = (id: string, name: string, cat: string, lat: number, lng: number, ro
   google_maps_url: null,
   tiktoks: [],
   route_position: route,
+  city: DEMO_CITY[id] ?? null,
+  status: id === 'a9' ? ('pending' as const) : ('approved' as const),
+  suggested_by: null,
   priority: DEMO_PRIORITY[id] ?? 3,
   created_at: '2026-12-18',
 });
 
 export const DEMO_DATA: AppData = {
+  votes: [
+    { activity_id: 'a1', user_id: 'u1', profiles: { name: 'Léa', avatar_url: null } },
+    { activity_id: 'a1', user_id: 'u2', profiles: { name: 'Tom', avatar_url: null } },
+    { activity_id: 'a6', user_id: 'u1', profiles: { name: 'Léa', avatar_url: null } },
+  ],
+  commentCounts: new Map([['a1', 2]]),
+  profiles: new Map(),
   settings: { id: 1, trip_title: 'Voyage au Japon', trip_start: '2027-10-25', trip_end: '2027-11-14' },
   categories: cats.map(([id, name, emoji, color], i) => ({ id, name, emoji, color, sort_order: i })),
   activities: [

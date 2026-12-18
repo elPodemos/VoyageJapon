@@ -336,9 +336,24 @@ a {
 }
 
 /* ---------- Pins ---------- */
+/* MapLibre positionne les marqueurs (position absolue + `transform`) :
+   ne jamais toucher à `position`, `transform` ni `scale` sur l'élément marqueur lui-même. */
+.pin-anchor.maplibregl-marker,
+.cluster-marker.maplibregl-marker,
+.hotel-pin.maplibregl-marker {
+  position: absolute;
+}
+.pin-anchor {
+  width: 38px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  background: none;
+}
 .pin {
   --pin-color: #6b5e50;
   position: relative;
+  display: block;
   width: 38px;
   height: 46px;
   padding: 0;
@@ -374,10 +389,11 @@ a {
   font-size: 15px;
   line-height: 1;
 }
-.pin:hover {
+.pin-anchor:hover .pin {
   transform: scale(1.08);
 }
-.pin.is-selected {
+.pin.is-selected,
+.pin-anchor:hover .pin.is-selected {
   transform: scale(1.28);
 }
 .pin.is-selected::before {
@@ -419,14 +435,13 @@ a {
   display: grid;
   place-items: center;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.15s;
 }
 [data-mode='dark'] .hotel-pin {
   background: #2e4a6b;
 }
 .hotel-pin.is-selected {
-  transform: scale(1.25);
   border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent), 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 /* ---------- Liste ---------- */
@@ -1496,4 +1511,226 @@ input[type='color'] {
 }
 .user-menu button:hover {
   background: var(--paper-2);
+}
+
+/* ---------- Villes ---------- */
+.city-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 2px -16px 6px;
+  padding: 2px 16px;
+}
+.city-row::-webkit-scrollbar {
+  display: none;
+}
+.city-chip {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.city-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.panel.desktop .city-row {
+  margin: 2px -18px 6px;
+  padding: 2px 18px;
+}
+.city-title {
+  margin: 12px 4px 2px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.city-line {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ---------- Social : votes, compteurs ---------- */
+.item-social {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.item-social span:first-child {
+  color: var(--accent);
+}
+.avatar {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  border: 2px solid var(--paper);
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 4px;
+}
+.vote-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--paper);
+  color: var(--accent);
+  font-weight: 700;
+}
+.vote-btn .heart {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.vote-btn.voted {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.vote-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  font-size: 0.8rem;
+  text-align: center;
+}
+.voters {
+  display: flex;
+  align-items: center;
+}
+.voters .avatar + .avatar {
+  margin-left: -8px;
+}
+.voters-names {
+  margin-left: 8px;
+  font-size: 0.82rem;
+}
+
+/* ---------- Commentaires ---------- */
+.comments {
+  margin-top: 8px;
+}
+.small {
+  font-size: 0.85rem;
+}
+.comment-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.comment {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.comment-body {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--paper-2);
+}
+.comment-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+.comment-body p {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.comment-delete {
+  margin-left: auto;
+  border: none;
+  background: none;
+  color: var(--ink-3);
+  font-size: 0.75rem;
+  padding: 2px 4px;
+}
+.comment-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+.comment-form textarea {
+  flex: 1;
+  min-height: 44px;
+}
+
+/* ---------- Suggestions en attente ---------- */
+.pending-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--accent);
+  background: var(--accent-soft);
+  font-size: 0.9rem;
+}
+.pending-chip {
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 8px;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.item.is-pending {
+  opacity: 0.85;
+}
+.item.is-pending .item-emoji {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  border: 1.5px dashed var(--accent);
+}
+.pin.is-pending {
+  opacity: 0.7;
+}
+.pin.is-pending::before {
+  background: repeating-linear-gradient(45deg, var(--pin-color) 0 4px, color-mix(in srgb, var(--pin-color) 40%, #fff) 4px 8px);
+}
+.pending-title::before {
+  background: none;
+  content: '◌';
+  width: auto;
+  height: auto;
+  color: var(--accent);
 }

@@ -1,6 +1,7 @@
 # Sauvegarde hebdomadaire des données Supabase dans le dépôt (dossier backup/).
 # L'offre gratuite de Supabase ne fournit pas de sauvegarde récupérable.
 # Un commit n'est créé que si les données ont changé.
+# Note : lu avec la clé publique, donc sans les suggestions en attente.
 name: Sauvegarde des données
 
 on:
@@ -27,10 +28,18 @@ jobs:
           KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: |
           mkdir -p backup
-          for t in settings categories activities accommodations; do
-            curl --fail --silent --show-error -H "apikey: $KEY" \
-              "$URL/rest/v1/$t?select=*&order=id.asc" | jq '.' > "backup/$t.json"
-            echo "$t : $(jq 'length' "backup/$t.json") ligne(s)"
+          # table:colonne de tri (les votes n'ont pas d'id)
+          for spec in settings:id categories:id activities:id accommodations:id \
+                      profiles:id activity_votes:created_at activity_comments:id; do
+            t="${spec%%:*}"; col="${spec##*:}"
+            if curl --fail --silent --show-error -H "apikey: $KEY" \
+                 "$URL/rest/v1/$t?select=*&order=$col.asc" -o "backup/$t.tmp"; then
+              jq '.' "backup/$t.tmp" > "backup/$t.json"
+              echo "$t : $(jq 'length' "backup/$t.json") ligne(s)"
+            else
+              echo "$t : ignorée (table absente ?)"
+            fi
+            rm -f "backup/$t.tmp"
           done
 
       - name: Commit si les données ont changé

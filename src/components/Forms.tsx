@@ -13,16 +13,20 @@ interface ActivityFormProps {
   initial: Activity | null;
   categories: Category[];
   maxRoutePosition: number;
+  /** Mode visiteur : l'activité est envoyée comme suggestion, en attente de validation */
+  suggestBy?: string | null;
   onClose: () => void;
   onSaved: (id: string) => void;
 }
 
-export function ActivityForm({ initial, categories, maxRoutePosition, onClose, onSaved }: ActivityFormProps) {
+export function ActivityForm({ initial, categories, maxRoutePosition, suggestBy, onClose, onSaved }: ActivityFormProps) {
+  const suggest = Boolean(suggestBy) && !initial;
   const [name, setName] = useState(initial?.name ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(initial?.category_id ?? categories[0]?.id ?? null);
   const [place, setPlace] = useState<Place | null>(
     initial ? { lat: initial.lat, lng: initial.lng, address: initial.address, google_maps_url: initial.google_maps_url } : null,
   );
+  const [city, setCity] = useState(initial?.city ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
   const [tiktokUrls, setTiktokUrls] = useState<string[]>(initial?.tiktoks.length ? initial.tiktoks.map((t) => t.url) : ['']);
   const [priority, setPriority] = useState<Priority>(initial ? priorityOf(initial) : DEFAULT_PRIORITY);
@@ -49,9 +53,11 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
         lng: place.lng,
         address: place.address,
         google_maps_url: place.google_maps_url,
+        city: city.trim() || null,
         tiktoks,
         priority,
-        route_position: inRoute ? (initial?.route_position ?? maxRoutePosition + 1) : null,
+        route_position: !suggest && inRoute ? (initial?.route_position ?? maxRoutePosition + 1) : null,
+        ...(suggest ? { status: 'pending' as const, suggested_by: suggestBy } : {}),
       };
       const saved = initial
         ? check(await supabase.from('activities').update(row).eq('id', initial.id).select('id').single())
@@ -65,7 +71,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
 
   return (
     <Modal
-      title={initial ? 'Modifier l’activité' : 'Nouvelle activité'}
+      title={initial ? 'Modifier l’activité' : suggest ? 'Proposer une activité' : 'Nouvelle activité'}
       onClose={onClose}
       footer={
         <>
@@ -75,7 +81,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
               Annuler
             </button>
             <button className="btn-primary" onClick={save} disabled={saving}>
-              {saving ? 'Enregistrement…' : 'Enregistrer'}
+              {saving ? 'Enregistrement…' : suggest ? 'Envoyer' : 'Enregistrer'}
             </button>
           </div>
         </>
@@ -105,8 +111,20 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
 
       <div className="field">
         <span>Lieu *</span>
-        <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} />
+        <LocationPicker
+          value={place}
+          onChange={(p) => {
+            setPlace(p);
+            if (p.city) setCity(p.city); // nouvelle recherche : ville déduite (reste modifiable)
+          }}
+          onNameSuggestion={(n) => !name.trim() && setName(n)}
+        />
       </div>
+
+      <label className="field">
+        <span>Ville</span>
+        <input type="text" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Remplie automatiquement avec le lieu" />
+      </label>
 
       <div className="field">
         <span>Importance</span>
@@ -144,10 +162,14 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
         </button>
       </div>
 
-      <label className="check">
-        <input type="checkbox" checked={inRoute} onChange={(e) => setInRoute(e.target.checked)} />
-        <span>Inclure dans le tracé de l’itinéraire</span>
-      </label>
+      {suggest ? (
+        <p className="hint">Ta suggestion sera visible par tous une fois validée par l’organisateur.</p>
+      ) : (
+        <label className="check">
+          <input type="checkbox" checked={inRoute} onChange={(e) => setInRoute(e.target.checked)} />
+          <span>Inclure dans le tracé de l’itinéraire</span>
+        </label>
+      )}
     </Modal>
   );
 }

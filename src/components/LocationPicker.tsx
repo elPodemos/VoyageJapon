@@ -36,7 +36,7 @@ export function LocationPicker({ value, onChange, onNameSuggestion }: Props) {
   }
 
   function pick(r: SearchResult) {
-    onChange({ lat: r.lat, lng: r.lng, address: r.address, google_maps_url: r.google_maps_url });
+    onChange({ lat: r.lat, lng: r.lng, address: r.address, google_maps_url: r.google_maps_url, city: r.city });
     if (r.suggestedName) onNameSuggestion?.(r.suggestedName);
     setResults([]);
     setQuery('');
