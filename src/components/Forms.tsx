@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { Accommodation, Activity, Category, Place, TikTokLink } from '../types';
-import { supabase } from '../lib/supabase';
+import { PRIORITIES, priorityOf, type Accommodation, type Activity, type Category, type Place, type Priority, type TikTokLink } from '../types';
+import { getSupabase } from '../lib/supabase';
 import { check } from '../lib/data';
 import { resolveTikTok } from '../lib/links';
 import { Modal } from './Modal';
@@ -24,6 +24,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
   );
   const [description, setDescription] = useState(initial?.description ?? '');
   const [tiktokUrls, setTiktokUrls] = useState<string[]>(initial?.tiktoks.length ? initial.tiktoks.map((t) => t.url) : ['']);
+  const [priority, setPriority] = useState<Priority>(initial ? priorityOf(initial) : 2);
   const [inRoute, setInRoute] = useState(initial ? initial.route_position != null : false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,6 +35,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
     setSaving(true);
     setError(null);
     try {
+      const supabase = await getSupabase();
       const known = new Map((initial?.tiktoks ?? []).map((t) => [t.url, t]));
       const urls = tiktokUrls.map((u) => u.trim()).filter(Boolean);
       const tiktoks: TikTokLink[] = await Promise.all(urls.map((u) => known.get(u) ?? resolveTikTok(u)));
@@ -47,6 +49,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
         address: place.address,
         google_maps_url: place.google_maps_url,
         tiktoks,
+        priority,
         route_position: inRoute ? (initial?.route_position ?? maxRoutePosition + 1) : null,
       };
       const saved = initial
@@ -102,6 +105,18 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
       <div className="field">
         <span>Lieu *</span>
         <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} />
+      </div>
+
+      <div className="field">
+        <span>Importance</span>
+        <div className="segmented full priority-picker" role="group" aria-label="Importance">
+          {PRIORITIES.map((p) => (
+            <button type="button" key={p.value} className={p.value === priority ? 'active' : ''} onClick={() => setPriority(p.value)}>
+              <span className="stars">{p.stars}</span>
+              <span>{p.label}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <label className="field">
@@ -170,6 +185,7 @@ export function HotelForm({ initial, onClose, onSaved }: HotelFormProps) {
     setSaving(true);
     setError(null);
     try {
+      const supabase = await getSupabase();
       const row = {
         name: name.trim(),
         lat: place.lat,

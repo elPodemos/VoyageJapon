@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { getSupabase } from './supabase';
 import type { Place, TikTokLink } from '../types';
 
 export function isUrl(text: string) {
@@ -30,6 +30,7 @@ function placeNameFromUrl(url: string): string | null {
 }
 
 async function resolve(url: string, kind: 'maps' | 'tiktok') {
+  const supabase = await getSupabase();
   const { data, error } = await supabase.functions.invoke('resolve-link', { body: { url, kind } });
   if (error) throw new Error("Impossible de résoudre le lien (fonction resolve-link déployée ?)");
   if (data?.error) throw new Error(data.error);

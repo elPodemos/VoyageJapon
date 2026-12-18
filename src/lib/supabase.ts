@@ -1,10 +1,47 @@
-import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
+export const SUPABASE_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '';
 
-export const supabaseConfigured = Boolean(url && key);
+export const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
-export const supabase = createClient(url ?? 'http://localhost', key ?? 'missing', {
-  auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
-});
+/**
+ * Le client Supabase complet (connexion, écriture…) n'est chargé qu'à la demande :
+ * les visiteurs lisent les données avec un simple fetch (voir restSelect) et ne
+ * téléchargent jamais la librairie.
+ */
+let client: Promise<SupabaseClient> | null = null;
+export function getSupabase(): Promise<SupabaseClient> {
+  client ??= import('@supabase/supabase-js').then(({ createClient }) =>
+    createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true },
+    }),
+  );
+  return client;
+}
+
+/** Une session admin a-t-elle été enregistrée sur cet appareil ? */
+export function hasStoredSession() {
+  try {
+    return Object.keys(localStorage).some((k) => k.startsWith('sb-') && k.endsWith('-auth-token'));
+  } catch {
+    return false;
+  }
+}
+
+/** Lecture publique via l'API REST de Supabase (PostgREST), sans la librairie. */
+export async function restSelect<T>(table: string, query: string): Promise<T[]> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SUPABASE_KEY, Accept: 'application/json' },
+  });
+  if (!res.ok) {
+    let message = `Erreur ${res.status}`;
+    try {
+      message = (await res.json()).message ?? message;
+    } catch {
+      /* corps non JSON */
+    }
+    throw new Error(message);
+  }
+  return res.json();
+}

@@ -1,18 +1,23 @@
-import { useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useAppData } from './lib/data';
 import { useAuth, wantsAdminLogin } from './lib/auth';
 import { useTheme } from './lib/theme';
-import { supabase } from './lib/supabase';
+import { getSupabase } from './lib/supabase';
 import { tripStatus } from './lib/format';
 import type { Accommodation, Activity } from './types';
 import { MapView, type Bounds, type FocusRequest, type Selection } from './components/MapView';
 import { ActivityList } from './components/ActivityList';
 import { ActivityDetail, HotelDetail } from './components/Details';
-import { ActivityForm, HotelForm } from './components/Forms';
-import { RouteEditor } from './components/RouteEditor';
-import { SettingsPanel } from './components/SettingsPanel';
+
+// Écrans d'administration : chargés seulement quand on les ouvre (les visiteurs ne les téléchargent jamais)
+const ActivityForm = lazy(() => import('./components/Forms').then((m) => ({ default: m.ActivityForm })));
+const HotelForm = lazy(() => import('./components/Forms').then((m) => ({ default: m.HotelForm })));
+const RouteEditor = lazy(() => import('./components/RouteEditor').then((m) => ({ default: m.RouteEditor })));
+const SettingsPanel = lazy(() => import('./components/SettingsPanel').then((m) => ({ default: m.SettingsPanel })));
 import { Sheet, useIsDesktop, type Snap } from './components/Sheet';
 import { AppearanceMenu } from './components/AppearanceMenu';
+import { FilterBar } from './components/FilterBar';
+import { matchesFilters, NO_FILTERS, normalize, type Filters } from './lib/filters';
 
 type Editing = { kind: 'activity'; item: Activity | null } | { kind: 'hotel'; item: Accommodation | null } | { kind: 'settings' } | null;
 
@@ -32,8 +37,19 @@ export default function App() {
   const [addMenu, setAddMenu] = useState(false);
   const [snap, setSnap] = useState<Snap>('peek');
   const [bannerClosed, setBannerClosed] = useState(false);
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
 
   const categories = useMemo(() => new Map(data.categories.map((c) => [c.id, c])), [data.categories]);
+  const visibleActivities = useMemo(
+    () => data.activities.filter((a) => matchesFilters(a, filters, categories)),
+    [data.activities, filters, categories],
+  );
+  // Hébergements : masqués si filtre catégorie / importance, sinon filtrés par la recherche (comme la liste)
+  const visibleHotels = useMemo(() => {
+    if (filters.categories.length || filters.priorities.length) return [];
+    const q = normalize(filters.query.trim());
+    return q ? data.accommodations.filter((h) => normalize(h.name).includes(q)) : data.accommodations;
+  }, [data.accommodations, filters]);
   const savedRouteIds = useMemo(
     () =>
       data.activities
@@ -73,6 +89,7 @@ export default function App() {
 
   async function remove(table: 'activities' | 'accommodations', id: string, name: string) {
     if (!confirm(`Supprimer « ${name} » ?`)) return;
+    const supabase = await getSupabase();
     const { error } = await supabase.from(table).delete().eq('id', id);
     if (error) return alert(error.message);
     setSelected(null);
@@ -130,7 +147,10 @@ export default function App() {
   } else {
     panel = (
       <ActivityList
-        activities={data.activities}
+        activities={visibleActivities}
+        totalCount={data.activities.length}
+        filters={filters}
+        filterBar={<FilterBar filters={filters} setFilters={setFilters} categories={data.categories} />}
         accommodations={data.accommodations}
         categories={categories}
         routeIds={savedRouteIds}
@@ -146,9 +166,10 @@ export default function App() {
   return (
     <div className="app">
       <MapView
-        activities={data.activities}
+        activities={routeEdit ? data.activities : visibleActivities}
+        routeActivities={data.activities}
         categories={categories}
-        accommodations={data.accommodations}
+        accommodations={visibleHotels}
         routeIds={routeIds}
         showRoute={showRoute || routeEdit != null}
         selected={selected}
@@ -246,8 +267,10 @@ export default function App() {
       )}
 
       <Sheet snap={snap} setSnap={setSnap} isDesktop={isDesktop}>
-        {loading ? <p className="empty">Chargement…</p> : panel}
+        <Suspense fallback={<p className="empty">Chargement…</p>}>{loading ? <p className="empty">Chargement…</p> : panel}</Suspense>
       </Sheet>
+
+      <Suspense fallback={null}>
 
       {editing?.kind === 'activity' && (
         <ActivityForm
@@ -274,6 +297,7 @@ export default function App() {
           }}
         />
       )}
+      </Suspense>
     </div>
   );
 }

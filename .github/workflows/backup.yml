@@ -1,0 +1,46 @@
+# Sauvegarde hebdomadaire des données Supabase dans le dépôt (dossier backup/).
+# L'offre gratuite de Supabase ne fournit pas de sauvegarde récupérable.
+# Un commit n'est créé que si les données ont changé.
+name: Sauvegarde des données
+
+on:
+  schedule:
+    - cron: '0 3 * * 0' # chaque dimanche à 3h UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Export des tables en JSON
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          mkdir -p backup
+          for t in settings categories activities accommodations; do
+            curl --fail --silent --show-error -H "apikey: $KEY" \
+              "$URL/rest/v1/$t?select=*&order=id.asc" | jq '.' > "backup/$t.json"
+            echo "$t : $(jq 'length' "backup/$t.json") ligne(s)"
+          done
+
+      - name: Commit si les données ont changé
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backup/
+          if git diff --cached --quiet; then
+            echo "Aucun changement depuis la dernière sauvegarde."
+          else
+            git commit -m "Sauvegarde des données ($(date -u +%Y-%m-%d))"
+            git push
+          fi

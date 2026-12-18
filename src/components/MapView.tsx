@@ -3,7 +3,7 @@ import { maplibregl } from '../lib/maplibre';
 import { type Map as MLMap, type Marker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster, { type ClusterProperties } from 'supercluster';
-import type { Accommodation, Activity, Category } from '../types';
+import { priorityOf, type Accommodation, type Activity, type Category } from '../types';
 import { applyMapTheme, JAPAN_BOUNDS, MAP_STYLE_URL } from '../lib/mapStyle';
 import type { ThemeName } from '../lib/theme';
 
@@ -17,7 +17,10 @@ export interface FocusRequest {
 }
 
 interface Props {
+  /** activités affichées (filtrées) */
   activities: Activity[];
+  /** toutes les activités, pour le tracé */
+  routeActivities: Activity[];
   categories: Map<string, Category>;
   accommodations: Accommodation[];
   routeIds: string[];
@@ -178,7 +181,8 @@ export function MapView(props: Props) {
         const cat = a.category_id ? categories.get(a.category_id) : undefined;
         const isSel = selected?.type === 'activity' && selected.id === a.id;
         const step = showRoute ? routeIndex.get(a.id) : undefined;
-        const sig = [cat?.emoji, cat?.color, isSel, step, a.name, a.lat, a.lng].join('|');
+        const star = priorityOf(a) === 3;
+        const sig = [cat?.emoji, cat?.color, isSel, step, star, a.name, a.lat, a.lng].join('|');
         const key = `a:${a.id}`;
         next.add(key);
         const existing = markers.current.get(key);
@@ -189,7 +193,7 @@ export function MapView(props: Props) {
         el.className = 'pin' + (isSel ? ' is-selected' : '');
         el.style.setProperty('--pin-color', cat?.color ?? '#6b5e50');
         el.setAttribute('aria-label', a.name);
-        el.innerHTML = `<span class="pin-emoji"></span>${step ? `<span class="pin-step">${step}</span>` : ''}`;
+        el.innerHTML = `<span class="pin-emoji"></span>${step ? `<span class="pin-step">${step}</span>` : ''}${star ? '<span class="pin-star" title="Incontournable">★</span>' : ''}`;
         el.querySelector('.pin-emoji')!.textContent = cat?.emoji ?? '📍';
         el.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -233,8 +237,8 @@ export function MapView(props: Props) {
   function updateRoute() {
     const map = mapRef.current;
     if (!map || !loaded.current) return;
-    const { activities, routeIds, showRoute } = latest.current;
-    const byId = new Map(activities.map((a) => [a.id, a]));
+    const { routeActivities, routeIds, showRoute } = latest.current;
+    const byId = new Map(routeActivities.map((a) => [a.id, a]));
     const coords = routeIds.map((id) => byId.get(id)).filter(Boolean).map((a) => [a!.lng, a!.lat]);
     const src = map.getSource('route') as maplibregl.GeoJSONSource | undefined;
     src?.setData(
@@ -243,7 +247,7 @@ export function MapView(props: Props) {
         : emptyLine(),
     );
   }
-  useEffect(updateRoute, [props.routeIds, props.showRoute, props.activities]);
+  useEffect(updateRoute, [props.routeIds, props.showRoute, props.routeActivities]);
 
   // ---------- Centrage demandé (clic dans la liste) ----------
   useEffect(() => {

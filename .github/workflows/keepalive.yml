@@ -1,11 +1,18 @@
 # Un projet Supabase gratuit est mis en pause après 7 jours sans activité.
 # Cette tâche fait une petite lecture tous les 5 jours pour l'éviter.
+#
+# GitHub désactive aussi les tâches planifiées d'un dépôt public après
+# 60 jours sans commit : la 2e étape les « réactive » à chaque passage,
+# ce qui remet ce compteur à zéro.
 name: Supabase keep-alive
 
 on:
   schedule:
     - cron: '0 6 */5 * *'
   workflow_dispatch:
+
+permissions:
+  actions: write
 
 jobs:
   ping:
@@ -19,3 +26,12 @@ jobs:
           curl --fail --silent --show-error \
             -H "apikey: $KEY" \
             "$URL/rest/v1/settings?select=id"
+
+      - name: Garder les tâches planifiées actives (limite des 60 jours)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in keepalive.yml backup.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable" \
+              && echo "$wf : actif"
+          done

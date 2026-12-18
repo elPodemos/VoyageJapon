@@ -1,9 +1,15 @@
-import type { Accommodation, Activity, Category } from '../types';
+import type { ReactNode } from 'react';
+import { PRIORITIES, priorityOf, type Accommodation, type Activity, type Category } from '../types';
+import { activeFilterCount, normalize, type Filters } from '../lib/filters';
 import type { Bounds } from './MapView';
 import { formatDate } from '../lib/format';
 
 interface Props {
+  /** activités déjà filtrées (recherche, catégories, importance) */
   activities: Activity[];
+  totalCount: number;
+  filters: Filters;
+  filterBar: ReactNode;
   accommodations: Accommodation[];
   categories: Map<string, Category>;
   routeIds: string[];
@@ -23,16 +29,24 @@ export function ActivityList(p: Props) {
   const visible = (lat: number, lng: number) => !p.onlyVisible || inBounds(lat, lng, p.bounds);
   const byId = new Map(p.activities.map((a) => [a.id, a]));
   const planned = p.routeIds.map((id, i) => ({ a: byId.get(id)!, step: i + 1 })).filter((x) => x.a && visible(x.a.lat, x.a.lng));
-  const ideas = p.activities.filter((a) => a.route_position == null && visible(a.lat, a.lng)).sort((x, y) => x.name.localeCompare(y.name, 'fr'));
-  const hotels = p.accommodations.filter((h) => visible(h.lat, h.lng));
+  const ideas = p.activities
+    .filter((a) => a.route_position == null && visible(a.lat, a.lng))
+    .sort((x, y) => priorityOf(y) - priorityOf(x) || x.name.localeCompare(y.name, 'fr'));
+  // Hébergements : masqués si on filtre par catégorie / importance, filtrés par la recherche
+  const q = normalize(p.filters.query.trim());
+  const hideHotels = p.filters.categories.length > 0 || p.filters.priorities.length > 0;
+  const hotels = hideHotels ? [] : p.accommodations.filter((h) => visible(h.lat, h.lng) && (!q || normalize(h.name).includes(q)));
   const total = planned.length + ideas.length;
+  const filtering = activeFilterCount(p.filters) > 0;
 
   return (
     <div className="list">
+      {p.filterBar}
       <div className="list-toolbar">
         <span className="count">
           <strong>{total}</strong> activité{total > 1 ? 's' : ''}
           {p.onlyVisible ? ' dans la zone' : ''}
+          {filtering && <span className="muted"> · sur {p.totalCount}</span>}
         </span>
         <div className="segmented" role="group" aria-label="Filtre de zone">
           <button className={p.onlyVisible ? 'active' : ''} onClick={() => p.setOnlyVisible(true)}>
@@ -44,7 +58,8 @@ export function ActivityList(p: Props) {
         </div>
       </div>
 
-      {p.activities.length === 0 && <p className="empty">Aucune activité pour l’instant.</p>}
+      {p.totalCount === 0 && <p className="empty">Aucune activité pour l’instant.</p>}
+      {p.totalCount > 0 && filtering && p.activities.length === 0 && <p className="empty">Aucune activité ne correspond à ces filtres.</p>}
       {p.activities.length > 0 && total === 0 && hotels.length === 0 && (
         <p className="empty">Rien dans cette zone. Dézoome la carte ou choisis « Tout ».</p>
       )}
@@ -111,6 +126,9 @@ function Item({ a, cat, step, onClick }: { a: Activity; cat?: Category; step?: n
         <span className="item-body">
           <span className="item-name">{a.name}</span>
           <span className="item-sub">
+            <span className={`stars p${priorityOf(a)}`} title={PRIORITIES.find((x) => x.value === priorityOf(a))!.label}>
+              {PRIORITIES.find((x) => x.value === priorityOf(a))!.stars}
+            </span>{' '}
             {cat?.name ?? 'Sans catégorie'}
             {a.tiktoks?.length ? ` · ${a.tiktoks.length} vidéo${a.tiktoks.length > 1 ? 's' : ''}` : ''}
           </span>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Category, Settings } from '../types';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { check } from '../lib/data';
 import { Modal } from './Modal';
 
@@ -43,6 +43,7 @@ export function SettingsPanel({ settings, categories, usage, onClose, onSaved, o
     setSaving(true);
     setError(null);
     try {
+      const supabase = await getSupabase();
       check(await supabase.from('settings').update({ trip_title: title.trim() || 'Voyage au Japon', trip_start: start, trip_end: end }).eq('id', 1));
 
       const keep = new Set(cats.filter((c) => !c.isNew).map((c) => c.id));

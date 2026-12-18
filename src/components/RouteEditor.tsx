@@ -12,7 +12,7 @@ import {
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import type { Activity, Category } from '../types';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 
 interface Props {
   activities: Activity[];
@@ -52,6 +52,7 @@ export function RouteEditor({ activities, categories, routeIds, onPreview, onClo
   async function save() {
     setSaving(true);
     setError(null);
+    const supabase = await getSupabase();
     const { error } = await supabase.rpc('set_route_order', { ids });
     if (error) {
       setError(error.message);

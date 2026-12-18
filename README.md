@@ -14,7 +14,8 @@ Carte interactive des activités du voyage (25 oct. → 14 nov.), visible par to
 | Liens courts Google Maps / TikTok | Supabase Edge Function `resolve-link` |
 | Ordre du tracé | dnd-kit (glisser-déposer, tactile OK) |
 | Hébergement | GitHub Pages (GitHub Actions) |
-| Anti-pause Supabase | GitHub Action tous les 5 jours |
+| Anti-pause Supabase | GitHub Action tous les 5 jours (se réactive seule : pas de limite des 60 jours) |
+| Sauvegarde | GitHub Action chaque dimanche → `backup/*.json` dans le dépôt |
 
 Sans `.env`, le site tourne en **mode démo** avec des données d'exemple.
 En local, `http://localhost:5173/?demoadmin` affiche l'interface admin (sans enregistrement possible).
@@ -46,8 +47,8 @@ supabase/
 ### 1. Supabase
 
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
-2. **SQL Editor** : colle et exécute `supabase/migrations/20261218000000_init.sql`,
-   puis `supabase/migrations/20261218000001_grants.sql` (droits d'accès de l'API).
+2. **SQL Editor** : exécute dans l'ordre les fichiers de `supabase/migrations/` :
+   `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');
@@ -103,7 +104,21 @@ npm run dev
 - **順 Ordre** : glisser-déposer l'ordre du tracé ; les activités hors tracé restent dans « Idées ».
 - **線 Tracé** : afficher / masquer le tracé (masqué par défaut).
 - **⚙** : dates du voyage, catégories (emoji, nom, couleur, ordre), déconnexion.
-- **◐** : thème auto / clair / sombre.
+- **◐** : thème Washi / Sakura et mode auto / clair / sombre (mémorisé sur l'appareil).
+- **Recherche & Filtres** (en haut de la liste) : par texte, catégorie et importance ; la carte suit.
+- **Importance** : ★★★ Incontournable (étoile dorée sur le pin), ★★ Envie, ★ Si on a le temps.
+
+## Sauvegardes
+
+Chaque dimanche, une tâche exporte les tables dans `backup/` et crée un commit si quelque chose a changé
+(lancement manuel possible dans l'onglet *Actions* → *Sauvegarde des données*).
+Ces commits sont faits par GitHub : pense à faire `git pull` avant de pousser tes propres changements.
+
+## Performance
+
+Les visiteurs lisent les données via l'API REST (simple `fetch`) : la librairie Supabase et les écrans
+d'administration ne sont chargés que pour l'admin. MapLibre et React sont dans des fichiers séparés,
+gardés en cache d'un déploiement à l'autre.
 
 ## Sécurité
 
