@@ -22,29 +22,29 @@ interface Palette {
 
 const WASHI: Record<'light' | 'dark', Palette> = {
   light: {
-    background: '#f1e8d6',
-    water: '#bcd0cf',
-    green: '#dde0c2',
-    landuse: '#ece2cd',
-    building: '#e3d6bd',
-    road: '#fbf6ea',
-    roadMajor: '#f2d2b0',
-    rail: '#b8a98e',
-    boundary: '#a8564a',
-    text: '#3b3027',
-    textHalo: '#f6efe1',
-    waterText: '#4d6f73',
+    background: '#f2eadb',
+    water: '#b3c7c9',
+    green: '#dcdcc0',
+    landuse: '#eee5d3',
+    building: '#e4d9c4',
+    road: '#f8f3e8',
+    roadMajor: '#e3d3b6',
+    rail: '#c2b49b',
+    boundary: '#b26a5c',
+    text: '#3a3129',
+    textHalo: '#f4ecdd',
+    waterText: '#4f7178',
     route: '#c8402f',
   },
   dark: {
     background: '#1c1916',
-    water: '#1b2a2e',
-    green: '#222820',
+    water: '#16242a',
+    green: '#20251e',
     landuse: '#211e1a',
-    building: '#2b2621',
-    road: '#37312a',
-    roadMajor: '#5a3d2e',
-    rail: '#4a4238',
+    building: '#29241f',
+    road: '#302b25',
+    roadMajor: '#433a30',
+    rail: '#3d362e',
     boundary: '#b0574a',
     text: '#dccdb3',
     textHalo: '#1c1916',
@@ -60,9 +60,9 @@ const SAKURA: Record<'light' | 'dark', Palette> = {
     green: '#e5eadb',
     landuse: '#f3eaea',
     building: '#ede0e2',
-    road: '#ffffff',
-    roadMajor: '#f6d3dc',
-    rail: '#cfbcc2',
+    road: '#fdf9f8',
+    roadMajor: '#efdcdf',
+    rail: '#d6c7cb',
     boundary: '#d4607f',
     text: '#4a3a40',
     textHalo: '#fbf6f4',
@@ -75,8 +75,8 @@ const SAKURA: Record<'light' | 'dark', Palette> = {
     green: '#222822',
     landuse: '#241e21',
     building: '#2d2529',
-    road: '#3a3035',
-    roadMajor: '#5b3442',
+    road: '#332a2f',
+    roadMajor: '#47353c',
     rail: '#4a3f44',
     boundary: '#f08aa6',
     text: '#e8d8de',
@@ -139,8 +139,14 @@ export function applyMapTheme(map: MLMap) {
         if (/water|river/.test(l)) trySet(map, id, 'line-color', p.water);
         else if (/rail|transit/.test(l)) trySet(map, id, 'line-color', p.rail);
         else if (l.includes('boundary')) trySet(map, id, 'line-color', p.boundary);
-        else if (/motorway|trunk|primary/.test(l)) trySet(map, id, 'line-color', p.roadMajor);
-        else if (/road|highway|street|tunnel|bridge|path|minor|service/.test(l)) trySet(map, id, 'line-color', p.road);
+        else if (/motorway|trunk|primary/.test(l)) {
+          trySet(map, id, 'line-color', p.roadMajor);
+          trySet(map, id, 'line-opacity', ['interpolate', ['linear'], ['zoom'], 5, 0.55, 10, 1]);
+        } else if (/road|highway|street|tunnel|bridge|path|minor|service/.test(l)) {
+          trySet(map, id, 'line-color', p.road);
+          // routes secondaires : effacées quand on voit tout le pays, nettes en ville
+          trySet(map, id, 'line-opacity', ['interpolate', ['linear'], ['zoom'], 7, 0.25, 12, 0.8, 14, 1]);
+        }
         break;
       case 'symbol': {
         const isWater = /water|ocean|sea|lake/.test(l);

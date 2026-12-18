@@ -243,9 +243,21 @@ export default function App() {
             <h1>{data.settings?.trip_title ?? 'Voyage au Japon'}</h1>
             {status && (
               <span className="countdown">
-                {status.kind === 'before' && `J-${status.days} · ${status.total} jours`}
-                {status.kind === 'during' && `Jour ${status.day} / ${status.total}`}
-                {status.kind === 'after' && 'おかえり · Bon retour'}
+                {status.kind === 'before' && (
+                  <>
+                    <strong>J-{status.days}</strong> <span>{status.total} jours de voyage</span>
+                  </>
+                )}
+                {status.kind === 'during' && (
+                  <>
+                    <strong>Jour {status.day}</strong> <span>sur {status.total}</span>
+                  </>
+                )}
+                {status.kind === 'after' && (
+                  <>
+                    <strong>おかえり</strong> <span>Bon retour</span>
+                  </>
+                )}
               </span>
             )}
           </div>

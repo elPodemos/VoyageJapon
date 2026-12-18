@@ -230,7 +230,7 @@ export function MapView(props: Props) {
         e.stopPropagation();
         latest.current.onSelect({ type: 'hotel', id: h.id });
       });
-      const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([h.lng, h.lat]).addTo(map);
+      const m = new maplibregl.Marker({ element: el, anchor: 'bottom-left', offset: [8, -8] }).setLngLat([h.lng, h.lat]).addTo(map);
       m.getElement().style.zIndex = '3';
       return m;
     });

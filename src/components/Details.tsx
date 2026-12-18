@@ -44,19 +44,23 @@ export function ActivityDetail(p: ActivityProps) {
         )}
       </div>
 
-      <div className="detail-head">
-        <span className="detail-emoji" style={{ ['--pin-color' as string]: category?.color ?? '#6b5e50' }}>
+      <header className="detail-head" key={a.id}>
+        <span className="detail-emoji" style={{ ['--pin-color' as string]: category?.color ?? '#6b5e50' }} aria-hidden>
           {category?.emoji ?? '📍'}
         </span>
-        <div>
-          <div className="eyebrow">
-            {category?.name ?? 'Sans catégorie'}
-            {step && <span className="step-chip">Étape {step}</span>}
-          </div>
+        <div className="detail-title">
+          <p className="detail-cat">{category?.name ?? 'Sans catégorie'}</p>
           <h2>{a.name}</h2>
-          <PriorityBadge priority={priorityOf(a)} />
+          <div className="detail-meta">
+            <PriorityBadge priority={priorityOf(a)} />
+            {step && (
+              <span className="step-chip">
+                Étape <span className="seal">{step}</span>
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </header>
 
       {pending && (
         <div className="pending-box">
@@ -83,13 +87,11 @@ export function ActivityDetail(p: ActivityProps) {
         </div>
       )}
 
-      {a.city && <p className="city-line">📍 {a.city}</p>}
+      <Place city={a.city} address={a.address} />
 
-      {a.address && <p className="address">{a.address}</p>}
-
-      <div className="row gap-s wrap">
+      <div className="detail-actions">
         <a className="btn-primary" href={directionsUrl(a.lat, a.lng)} target="_blank" rel="noreferrer">
-          ➤ Y aller
+          <GoIcon /> Y aller
         </a>
         {a.google_maps_url && (
           <a className="btn-secondary" href={a.google_maps_url} target="_blank" rel="noreferrer">
@@ -137,13 +139,15 @@ export function HotelDetail({ hotel: h, isAdmin, onBack, onEdit, onDelete }: Hot
           </div>
         )}
       </div>
-      <div className="detail-head">
-        <span className="detail-emoji hotel">🏨</span>
-        <div>
-          <div className="eyebrow">宿 · Hébergement</div>
+      <header className="detail-head" key={h.id}>
+        <span className="detail-emoji hotel" aria-hidden>
+          🏨
+        </span>
+        <div className="detail-title">
+          <p className="detail-cat">宿 Hébergement</p>
           <h2>{h.name}</h2>
         </div>
-      </div>
+      </header>
 
       {h.check_in && h.check_out && (
         <p className="stay">
@@ -152,11 +156,11 @@ export function HotelDetail({ hotel: h, isAdmin, onBack, onEdit, onDelete }: Hot
           <span className="muted"> · {nights(h.check_in, h.check_out)} nuit(s)</span>
         </p>
       )}
-      {h.address && <p className="address">{h.address}</p>}
+      <Place city={null} address={h.address} />
 
-      <div className="row gap-s wrap">
+      <div className="detail-actions">
         <a className="btn-primary" href={directionsUrl(h.lat, h.lng)} target="_blank" rel="noreferrer">
-          ➤ Y aller
+          <GoIcon /> Y aller
         </a>
         {h.booking_url && (
           <a className="btn-secondary" href={h.booking_url} target="_blank" rel="noreferrer">
@@ -179,5 +183,23 @@ export function PriorityBadge({ priority }: { priority: Priority }) {
     <span className={`priority-badge p${priority}`}>
       <Stars value={priority} size="s" /> {priorityLabel(priority)}
     </span>
+  );
+}
+
+function Place({ city, address }: { city: string | null | undefined; address: string | null | undefined }) {
+  if (!city && !address) return null;
+  return (
+    <div className="detail-place">
+      {city && <p className="detail-city">{city}</p>}
+      {address && <p className="address">{address}</p>}
+    </div>
+  );
+}
+
+function GoIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden fill="currentColor">
+      <path d="M21.7 2.3a1 1 0 0 0-1.06-.23l-18 7a1 1 0 0 0 .08 1.9l7.6 2.18 2.18 7.6a1 1 0 0 0 1.9.08l7-18a1 1 0 0 0-.23-1.06Z" />
+    </svg>
   );
 }
