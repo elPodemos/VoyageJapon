@@ -50,10 +50,9 @@ export function useAuth() {
   // Aperçu de l'interface admin en local uniquement (npm run dev, URL ?demoadmin)
   const demoAdmin = import.meta.env.DEV && new URLSearchParams(window.location.search).has('demoadmin');
 
-  return { session, isAdmin: isAdmin || demoAdmin, signIn, signOut };
-}
+  const demoSession = demoAdmin
+    ? ({ user: { email: 'demo@exemple.fr', user_metadata: { full_name: 'Démo Admin' } } } as unknown as Session)
+    : null;
 
-/** Le bouton de connexion n'apparaît que via l'URL .../#admin */
-export function wantsAdminLogin() {
-  return window.location.hash === '#admin';
+  return { session: session ?? demoSession, isAdmin: isAdmin || demoAdmin, signIn, signOut };
 }

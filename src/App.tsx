@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useAppData } from './lib/data';
-import { useAuth, wantsAdminLogin } from './lib/auth';
+import { useAuth } from './lib/auth';
 import { useTheme } from './lib/theme';
 import { getSupabase } from './lib/supabase';
 import { tripStatus } from './lib/format';
@@ -16,6 +16,7 @@ const RouteEditor = lazy(() => import('./components/RouteEditor').then((m) => ({
 const SettingsPanel = lazy(() => import('./components/SettingsPanel').then((m) => ({ default: m.SettingsPanel })));
 import { Sheet, useIsDesktop, type Snap } from './components/Sheet';
 import { AppearanceMenu } from './components/AppearanceMenu';
+import { UserMenu } from './components/UserMenu';
 import { FilterBar } from './components/FilterBar';
 import { matchesFilters, NO_FILTERS, normalize, type Filters } from './lib/filters';
 
@@ -225,9 +226,6 @@ export default function App() {
                 <span className="kanji">順</span>
                 <span className="label">Ordre</span>
               </button>
-              <button className="btn-tool" onClick={() => setEditing({ kind: 'settings' })} title="Paramètres">
-                <span className="kanji">⚙</span>
-              </button>
               <div className="add-wrap">
                 <button className="btn-add" onClick={() => setAddMenu(!addMenu)} aria-expanded={addMenu} aria-label="Ajouter">
                   ＋
@@ -241,22 +239,16 @@ export default function App() {
               </div>
             </>
           )}
-          {!session && wantsAdminLogin() && (
-            <button className="btn-primary small" onClick={signIn}>
-              Connexion
-            </button>
-          )}
+          <UserMenu
+            session={session}
+            isAdmin={isAdmin}
+            onSignIn={() => void signIn()}
+            onSignOut={() => void signOut()}
+            onOpenSettings={() => setEditing({ kind: 'settings' })}
+          />
         </div>
       </header>
 
-      {session && !isAdmin && (
-        <div className="banner">
-          Ce compte ({session.user.email}) n’est pas admin.{' '}
-          <button className="btn-ghost" onClick={signOut}>
-            Se déconnecter
-          </button>
-        </div>
-      )}
       {error && !bannerClosed && (
         <div className="banner error">
           <span>{error}</span>
@@ -291,10 +283,6 @@ export default function App() {
           usage={usage}
           onClose={() => setEditing(null)}
           onSaved={() => afterSave(null)}
-          onSignOut={() => {
-            setEditing(null);
-            void signOut();
-          }}
         />
       )}
       </Suspense>

@@ -6,16 +6,25 @@ export interface Category {
   sort_order: number;
 }
 
-export type Priority = 1 | 2 | 3;
+export type Priority = 1 | 2 | 3 | 4 | 5;
 
-export const PRIORITIES: { value: Priority; label: string; stars: string }[] = [
-  { value: 3, label: 'Incontournable', stars: '★★★' },
-  { value: 2, label: 'Envie', stars: '★★' },
-  { value: 1, label: 'Si on a le temps', stars: '★' },
+/** Du plus au moins important */
+export const PRIORITIES: { value: Priority; label: string }[] = [
+  { value: 5, label: 'Incontournable' },
+  { value: 4, label: 'Très envie' },
+  { value: 3, label: 'Envie' },
+  { value: 2, label: 'Pourquoi pas' },
+  { value: 1, label: 'Si on a le temps' },
 ];
 
+export const DEFAULT_PRIORITY: Priority = 3;
+
 export function priorityOf(a: { priority?: Priority | null }): Priority {
-  return a.priority ?? 2;
+  return a.priority ?? DEFAULT_PRIORITY;
+}
+
+export function priorityLabel(p: Priority) {
+  return PRIORITIES.find((x) => x.value === p)!.label;
 }
 
 export interface TikTokLink {
@@ -34,7 +43,7 @@ export interface Activity {
   google_maps_url: string | null;
   tiktoks: TikTokLink[];
   route_position: number | null;
-  /** 3 = incontournable, 2 = envie, 1 = si on a le temps (absent avant la migration) */
+  /** 1 à 5 étoiles (5 = incontournable) ; absent avant la migration */
   priority?: Priority;
   created_at: string;
 }

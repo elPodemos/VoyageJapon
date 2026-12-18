@@ -2,7 +2,7 @@
 import type { AppData } from './data';
 import type { Priority } from '../types';
 
-const DEMO_PRIORITY: Record<string, Priority> = { a1: 3, a2: 3, a6: 3, a4: 1, a9: 1 };
+const DEMO_PRIORITY: Record<string, Priority> = { a1: 5, a2: 5, a6: 5, a3: 4, a7: 4, a4: 1, a9: 2 };
 
 const cats = [
   ['c1', 'Temple / sanctuaire', '⛩️', '#c8402f'],
@@ -24,7 +24,7 @@ const act = (id: string, name: string, cat: string, lat: number, lng: number, ro
   google_maps_url: null,
   tiktoks: [],
   route_position: route,
-  priority: DEMO_PRIORITY[id] ?? 2,
+  priority: DEMO_PRIORITY[id] ?? 3,
   created_at: '2026-12-18',
 });
 

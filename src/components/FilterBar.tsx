@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRIORITIES, type Category, type Priority } from '../types';
+import { Stars } from './Stars';
 import { activeFilterCount, type Filters } from '../lib/filters';
 
 interface Props {
@@ -54,7 +55,7 @@ export function FilterBar({ filters, setFilters, categories }: Props) {
                 className={'chip priority-chip' + (filters.priorities.includes(p.value) ? ' active' : '')}
                 onClick={() => setFilters({ ...filters, priorities: toggle<Priority>(filters.priorities, p.value) })}
               >
-                <span className="stars">{p.stars}</span> {p.label}
+                <Stars value={p.value} size="s" /> {p.label}
               </button>
             ))}
           </div>

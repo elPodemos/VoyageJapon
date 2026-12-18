@@ -1338,3 +1338,162 @@ input[type='color'] {
   text-align: center;
   box-shadow: 0 0 0 2px #fffaf0;
 }
+
+/* ---------- Étoiles (importance sur 5) ---------- */
+.stars-row {
+  display: inline-flex;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  vertical-align: -0.05em;
+}
+.stars-row.size-s {
+  font-size: 0.8em;
+}
+.stars-row .on {
+  color: var(--accent);
+}
+.stars-row .off {
+  color: var(--line);
+}
+.stars-row.v5 .on {
+  color: #e0a21b; /* incontournable : doré, comme l'étoile du pin */
+}
+.priority-badge.p5 {
+  background: color-mix(in srgb, #e0a21b 18%, var(--paper));
+  color: color-mix(in srgb, #b07a0c 80%, var(--ink));
+}
+.priority-badge.p3,
+.priority-badge.p4 {
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.star-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.star-buttons {
+  display: inline-flex;
+}
+.star-buttons button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 30px;
+  line-height: 1;
+  transition: transform 0.1s;
+}
+.star-buttons button.on {
+  color: var(--accent);
+}
+.star-buttons button.off {
+  color: var(--line);
+}
+.star-buttons button:active {
+  transform: scale(0.88);
+}
+.star-label {
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* ---------- Connexion & compte ---------- */
+.btn-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.btn-login:hover {
+  background: var(--paper-2);
+}
+@media (max-width: 520px) {
+  .btn-login {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .btn-login .label {
+    display: none;
+  }
+}
+.avatar-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--paper);
+  box-shadow: 0 0 0 2px var(--line);
+  background: var(--paper-2);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.avatar-btn.active,
+.avatar-btn:hover {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.avatar-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.avatar-initial {
+  font-weight: 700;
+  color: var(--accent);
+}
+.user-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(260px, calc(100vw - 32px));
+  padding: 6px;
+}
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+.role-chip {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+.role-chip.admin {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.user-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  text-align: left;
+  font-weight: 500;
+}
+.user-menu button:hover {
+  background: var(--paper-2);
+}

@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { PRIORITIES, priorityOf, type Accommodation, type Activity, type Category, type Place, type Priority, type TikTokLink } from '../types';
+import { DEFAULT_PRIORITY, priorityOf, type Accommodation, type Activity, type Category, type Place, type Priority, type TikTokLink } from '../types';
 import { getSupabase } from '../lib/supabase';
 import { check } from '../lib/data';
 import { resolveTikTok } from '../lib/links';
 import { Modal } from './Modal';
 import { LocationPicker } from './LocationPicker';
+import { StarPicker } from './Stars';
 
 // ======================= Activité =======================
 
@@ -24,7 +25,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
   );
   const [description, setDescription] = useState(initial?.description ?? '');
   const [tiktokUrls, setTiktokUrls] = useState<string[]>(initial?.tiktoks.length ? initial.tiktoks.map((t) => t.url) : ['']);
-  const [priority, setPriority] = useState<Priority>(initial ? priorityOf(initial) : 2);
+  const [priority, setPriority] = useState<Priority>(initial ? priorityOf(initial) : DEFAULT_PRIORITY);
   const [inRoute, setInRoute] = useState(initial ? initial.route_position != null : false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -109,14 +110,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, onClose, o
 
       <div className="field">
         <span>Importance</span>
-        <div className="segmented full priority-picker" role="group" aria-label="Importance">
-          {PRIORITIES.map((p) => (
-            <button type="button" key={p.value} className={p.value === priority ? 'active' : ''} onClick={() => setPriority(p.value)}>
-              <span className="stars">{p.stars}</span>
-              <span>{p.label}</span>
-            </button>
-          ))}
-        </div>
+        <StarPicker value={priority} onChange={setPriority} />
       </div>
 
       <label className="field">

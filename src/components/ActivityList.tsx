@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { PRIORITIES, priorityOf, type Accommodation, type Activity, type Category } from '../types';
+import { priorityOf, type Accommodation, type Activity, type Category } from '../types';
+import { Stars } from './Stars';
 import { activeFilterCount, normalize, type Filters } from '../lib/filters';
 import type { Bounds } from './MapView';
 import { formatDate } from '../lib/format';
@@ -126,9 +127,7 @@ function Item({ a, cat, step, onClick }: { a: Activity; cat?: Category; step?: n
         <span className="item-body">
           <span className="item-name">{a.name}</span>
           <span className="item-sub">
-            <span className={`stars p${priorityOf(a)}`} title={PRIORITIES.find((x) => x.value === priorityOf(a))!.label}>
-              {PRIORITIES.find((x) => x.value === priorityOf(a))!.stars}
-            </span>{' '}
+            <Stars value={priorityOf(a)} size="s" />{' '}
             {cat?.name ?? 'Sans catégorie'}
             {a.tiktoks?.length ? ` · ${a.tiktoks.length} vidéo${a.tiktoks.length > 1 ? 's' : ''}` : ''}
           </span>

@@ -1,4 +1,5 @@
-import { PRIORITIES, priorityOf, type Accommodation, type Activity, type Category } from '../types';
+import { priorityLabel, priorityOf, type Accommodation, type Activity, type Category, type Priority } from '../types';
+import { Stars } from './Stars';
 import { directionsUrl, formatDate, nights } from '../lib/format';
 import { TikTokCarousel } from './TikTokCarousel';
 
@@ -128,11 +129,10 @@ export function HotelDetail({ hotel: h, isAdmin, onBack, onEdit, onDelete }: Hot
   );
 }
 
-export function PriorityBadge({ priority }: { priority: 1 | 2 | 3 }) {
-  const p = PRIORITIES.find((x) => x.value === priority)!;
+export function PriorityBadge({ priority }: { priority: Priority }) {
   return (
     <span className={`priority-badge p${priority}`}>
-      <span className="stars">{p.stars}</span> {p.label}
+      <Stars value={priority} size="s" /> {priorityLabel(priority)}
     </span>
   );
 }

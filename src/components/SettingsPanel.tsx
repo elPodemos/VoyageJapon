@@ -10,12 +10,11 @@ interface Props {
   usage: Map<string, number>;
   onClose: () => void;
   onSaved: () => void;
-  onSignOut: () => void;
 }
 
 type Draft = Omit<Category, 'id'> & { id: string; isNew?: boolean };
 
-export function SettingsPanel({ settings, categories, usage, onClose, onSaved, onSignOut }: Props) {
+export function SettingsPanel({ settings, categories, usage, onClose, onSaved }: Props) {
   const [title, setTitle] = useState(settings.trip_title);
   const [start, setStart] = useState(settings.trip_start);
   const [end, setEnd] = useState(settings.trip_end);
@@ -132,13 +131,6 @@ export function SettingsPanel({ settings, categories, usage, onClose, onSaved, o
         }
       >
         + Nouvelle catégorie
-      </button>
-
-      <h3 className="section-title">
-        <span>Compte</span>
-      </h3>
-      <button className="btn-secondary" onClick={onSignOut}>
-        Se déconnecter
       </button>
     </Modal>
   );

@@ -48,7 +48,8 @@ supabase/
 
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
 2. **SQL Editor** : exécute dans l'ordre les fichiers de `supabase/migrations/` :
-   `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance).
+   `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance),
+   `…003_priority_5_stars.sql` (importance sur 5 étoiles).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');
@@ -99,14 +100,16 @@ npm run dev
 
 ## Utilisation
 
-- **Se connecter en admin** : ouvre `https://…/#admin`, bouton *Connexion*. La session reste active ensuite.
+- **Connexion** : bouton Google en haut à droite, ouvert à tous. Seuls les emails de la table `admins`
+  peuvent ajouter / modifier ; les autres comptes sont visiteurs. Une fois connecté, la photo de profil
+  ouvre le menu (Paramètres pour l'admin, Déconnexion).
 - **＋** : ajouter une activité ou un hébergement. Le lieu accepte une adresse, un nom de lieu ou un lien Google Maps (même court, depuis l'app mobile).
 - **順 Ordre** : glisser-déposer l'ordre du tracé ; les activités hors tracé restent dans « Idées ».
 - **線 Tracé** : afficher / masquer le tracé (masqué par défaut).
-- **⚙** : dates du voyage, catégories (emoji, nom, couleur, ordre), déconnexion.
+- **Paramètres** (menu de la photo) : dates du voyage, catégories (emoji, nom, couleur, ordre).
 - **◐** : thème Washi / Sakura et mode auto / clair / sombre (mémorisé sur l'appareil).
 - **Recherche & Filtres** (en haut de la liste) : par texte, catégorie et importance ; la carte suit.
-- **Importance** : ★★★ Incontournable (étoile dorée sur le pin), ★★ Envie, ★ Si on a le temps.
+- **Importance** : de 1 à 5 étoiles ; 5 = Incontournable (étoile dorée sur le pin).
 
 ## Sauvegardes
 

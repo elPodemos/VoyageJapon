@@ -181,7 +181,7 @@ export function MapView(props: Props) {
         const cat = a.category_id ? categories.get(a.category_id) : undefined;
         const isSel = selected?.type === 'activity' && selected.id === a.id;
         const step = showRoute ? routeIndex.get(a.id) : undefined;
-        const star = priorityOf(a) === 3;
+        const star = priorityOf(a) === 5;
         const sig = [cat?.emoji, cat?.color, isSel, step, star, a.name, a.lat, a.lng].join('|');
         const key = `a:${a.id}`;
         next.add(key);
