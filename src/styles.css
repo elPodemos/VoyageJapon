@@ -1025,3 +1025,188 @@ input[type='color'] {
     flex-basis: calc(100% - 64px);
   }
 }
+
+/* =========================================================
+   Thème « Sakura » : rose poudré, blanc cassé, pastel
+   ========================================================= */
+[data-theme='sakura'][data-mode='light'] {
+  --paper: #fbf6f4;
+  --paper-2: #f6eaec;
+  --paper-3: #efdde1;
+  --ink: #3f3035;
+  --ink-2: #6f5a62;
+  --ink-3: #a28d95;
+  --line: #ecd6db;
+  --accent: #d4607f;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbe3ea;
+  --indigo: #7c8fb8;
+  --shadow: 0 12px 32px -14px rgba(150, 80, 100, 0.35), 0 2px 6px rgba(150, 80, 100, 0.1);
+  --grain-opacity: 0.15;
+  color-scheme: light;
+}
+[data-theme='sakura'][data-mode='dark'] {
+  --paper: #1f1a1d;
+  --paper-2: #282226;
+  --paper-3: #332b30;
+  --ink: #f1e4e8;
+  --ink-2: #c9b3bb;
+  --ink-3: #8f7a82;
+  --line: #3f343a;
+  --accent: #f08aa6;
+  --accent-ink: #1f1a1d;
+  --accent-soft: #4a2a35;
+  --indigo: #9fb1d6;
+  --shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --grain-opacity: 0.08;
+  color-scheme: dark;
+}
+[data-theme='sakura'] {
+  --font-display: 'Zen Maru Gothic', 'Zen Kaku Gothic New', sans-serif;
+  --radius: 18px;
+  /* pas de grain papier : rendu plus lisse */
+  --grain: none;
+}
+[data-theme='sakura'] h1,
+[data-theme='sakura'] h2,
+[data-theme='sakura'] h3 {
+  font-weight: 500;
+}
+[data-theme='sakura'] .hanko {
+  border-radius: 50%;
+  transform: none;
+  background: radial-gradient(circle at 35% 30%, #f7b3c5, var(--accent));
+  box-shadow: 0 4px 10px -4px var(--accent);
+  font-family: 'Shippori Mincho', serif;
+}
+[data-theme='sakura'] .topbar,
+[data-theme='sakura'] .panel.desktop,
+[data-theme='sakura'] .modal {
+  border-radius: 22px;
+}
+[data-theme='sakura'] .panel.sheet {
+  border-radius: 26px 26px 0 0;
+}
+[data-theme='sakura'] .btn-primary,
+[data-theme='sakura'] .btn-secondary,
+[data-theme='sakura'] .btn-ghost {
+  border-radius: 999px;
+}
+/* pins pastel */
+[data-theme='sakura'] .pin::before {
+  background: color-mix(in srgb, var(--pin-color) 55%, #ffffff);
+}
+[data-theme='sakura'][data-mode='dark'] .pin::before {
+  background: color-mix(in srgb, var(--pin-color) 65%, #ffffff);
+}
+[data-theme='sakura'] .pin.is-selected::before {
+  background: var(--accent);
+}
+[data-theme='sakura'] .cluster-marker {
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-body);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 25%, transparent), 0 4px 10px rgba(150, 80, 100, 0.3);
+}
+[data-theme='sakura'] .item-step,
+[data-theme='sakura'] .pin-step,
+[data-theme='sakura'] .step-chip {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+[data-theme='sakura'] .section-title::before {
+  /* petite fleur à la place du point */
+  content: '✿';
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+[data-theme='sakura'] .description {
+  border-left: none;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+
+/* ---------- Menu Apparence ---------- */
+.popover {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(300px, calc(100vw - 32px));
+  padding: 12px;
+  border-radius: 14px;
+  background-color: var(--paper);
+  background-image: var(--grain);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.popover-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 2px 2px 8px;
+}
+.popover-title:not(:first-child) {
+  margin-top: 14px;
+}
+.theme-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  text-align: left;
+}
+.theme-card.active {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.theme-swatch {
+  width: 100%;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-family: 'Shippori Mincho', serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+/* aperçus fixes, quel que soit le thème actif */
+.theme-card[data-preview='washi'] .theme-swatch {
+  background: linear-gradient(135deg, #f4ecdd 55%, #c8402f 55%);
+  color: #2b241e;
+}
+.theme-card[data-preview='sakura'] .theme-swatch {
+  background: linear-gradient(135deg, #fbf6f4 55%, #f2a7bb 55%);
+  color: #3f3035;
+}
+.theme-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.theme-desc {
+  font-size: 0.75rem;
+  color: var(--ink-3);
+  line-height: 1.3;
+}
+.segmented.full {
+  display: flex;
+  width: 100%;
+}
+.segmented.full button {
+  flex: 1;
+}

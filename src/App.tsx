@@ -12,13 +12,14 @@ import { ActivityForm, HotelForm } from './components/Forms';
 import { RouteEditor } from './components/RouteEditor';
 import { SettingsPanel } from './components/SettingsPanel';
 import { Sheet, useIsDesktop, type Snap } from './components/Sheet';
+import { AppearanceMenu } from './components/AppearanceMenu';
 
 type Editing = { kind: 'activity'; item: Activity | null } | { kind: 'hotel'; item: Accommodation | null } | { kind: 'settings' } | null;
 
 export default function App() {
   const { data, error, loading, reload } = useAppData();
   const { session, isAdmin, signIn, signOut } = useAuth();
-  const { mode, pref, cycle } = useTheme();
+  const { mode, pref, setPref, theme, setTheme } = useTheme();
   const isDesktop = useIsDesktop();
 
   const [selected, setSelected] = useState<Selection>(null);
@@ -152,6 +153,7 @@ export default function App() {
         showRoute={showRoute || routeEdit != null}
         selected={selected}
         mode={mode}
+        theme={theme}
         inset={inset}
         focus={focus}
         onSelect={(s) => select(s)}
@@ -186,9 +188,7 @@ export default function App() {
             <span className="kanji">線</span>
             <span className="label">Tracé</span>
           </button>
-          <button className="btn-tool" onClick={cycle} title={`Thème : ${pref === 'auto' ? 'automatique' : pref === 'light' ? 'clair' : 'sombre'}`}>
-            <span className="kanji">{pref === 'auto' ? '◐' : pref === 'light' ? '☀' : '☾'}</span>
-          </button>
+          <AppearanceMenu theme={theme} setTheme={setTheme} pref={pref} setPref={setPref} />
 
           {isAdmin && (
             <>
@@ -254,13 +254,12 @@ export default function App() {
           initial={editing.item}
           categories={data.categories}
           maxRoutePosition={maxRoutePosition}
-          mode={mode}
           onClose={() => setEditing(null)}
           onSaved={(id) => afterSave({ type: 'activity', id })}
         />
       )}
       {editing?.kind === 'hotel' && (
-        <HotelForm initial={editing.item} mode={mode} onClose={() => setEditing(null)} onSaved={(id) => afterSave({ type: 'hotel', id })} />
+        <HotelForm initial={editing.item} onClose={() => setEditing(null)} onSaved={(id) => afterSave({ type: 'hotel', id })} />
       )}
       {editing?.kind === 'settings' && data.settings && (
         <SettingsPanel

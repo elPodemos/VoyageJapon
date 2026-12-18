@@ -12,12 +12,11 @@ interface ActivityFormProps {
   initial: Activity | null;
   categories: Category[];
   maxRoutePosition: number;
-  mode: 'light' | 'dark';
   onClose: () => void;
   onSaved: (id: string) => void;
 }
 
-export function ActivityForm({ initial, categories, maxRoutePosition, mode, onClose, onSaved }: ActivityFormProps) {
+export function ActivityForm({ initial, categories, maxRoutePosition, onClose, onSaved }: ActivityFormProps) {
   const [name, setName] = useState(initial?.name ?? '');
   const [categoryId, setCategoryId] = useState<string | null>(initial?.category_id ?? categories[0]?.id ?? null);
   const [place, setPlace] = useState<Place | null>(
@@ -102,7 +101,7 @@ export function ActivityForm({ initial, categories, maxRoutePosition, mode, onCl
 
       <div className="field">
         <span>Lieu *</span>
-        <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} mode={mode} />
+        <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} />
       </div>
 
       <label className="field">
@@ -148,12 +147,11 @@ export function ActivityForm({ initial, categories, maxRoutePosition, mode, onCl
 
 interface HotelFormProps {
   initial: Accommodation | null;
-  mode: 'light' | 'dark';
   onClose: () => void;
   onSaved: (id: string) => void;
 }
 
-export function HotelForm({ initial, mode, onClose, onSaved }: HotelFormProps) {
+export function HotelForm({ initial, onClose, onSaved }: HotelFormProps) {
   const [name, setName] = useState(initial?.name ?? '');
   const [place, setPlace] = useState<Place | null>(
     initial ? { lat: initial.lat, lng: initial.lng, address: initial.address, google_maps_url: initial.google_maps_url } : null,
@@ -217,7 +215,7 @@ export function HotelForm({ initial, mode, onClose, onSaved }: HotelFormProps) {
       </label>
       <div className="field">
         <span>Lieu *</span>
-        <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} mode={mode} />
+        <LocationPicker value={place} onChange={setPlace} onNameSuggestion={(n) => !name.trim() && setName(n)} />
       </div>
       <div className="row gap-s">
         <label className="field grow">

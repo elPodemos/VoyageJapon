@@ -1,4 +1,5 @@
 import type { ExpressionSpecification, Map as MLMap } from 'maplibre-gl';
+import type { ThemeName } from './theme';
 
 // Tuiles vectorielles OpenStreetMap gratuites, sans clé : https://openfreemap.org
 export const MAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
@@ -16,6 +17,7 @@ interface Palette {
   text: string;
   textHalo: string;
   waterText: string;
+  route: string;
 }
 
 const WASHI: Record<'light' | 'dark', Palette> = {
@@ -32,6 +34,7 @@ const WASHI: Record<'light' | 'dark', Palette> = {
     text: '#3b3027',
     textHalo: '#f6efe1',
     waterText: '#4d6f73',
+    route: '#c8402f',
   },
   dark: {
     background: '#1c1916',
@@ -46,8 +49,44 @@ const WASHI: Record<'light' | 'dark', Palette> = {
     text: '#dccdb3',
     textHalo: '#1c1916',
     waterText: '#7fa0a3',
+    route: '#e0573f',
   },
 };
+
+const SAKURA: Record<'light' | 'dark', Palette> = {
+  light: {
+    background: '#f8f1f0',
+    water: '#d5e1e9',
+    green: '#e5eadb',
+    landuse: '#f3eaea',
+    building: '#ede0e2',
+    road: '#ffffff',
+    roadMajor: '#f6d3dc',
+    rail: '#cfbcc2',
+    boundary: '#d4607f',
+    text: '#4a3a40',
+    textHalo: '#fbf6f4',
+    waterText: '#6a8597',
+    route: '#d4607f',
+  },
+  dark: {
+    background: '#1f1a1d',
+    water: '#1c2430',
+    green: '#222822',
+    landuse: '#241e21',
+    building: '#2d2529',
+    road: '#3a3035',
+    roadMajor: '#5b3442',
+    rail: '#4a3f44',
+    boundary: '#f08aa6',
+    text: '#e8d8de',
+    textHalo: '#1f1a1d',
+    waterText: '#8aa3b8',
+    route: '#f08aa6',
+  },
+};
+
+const PALETTES: Record<ThemeName, Record<'light' | 'dark', Palette>> = { washi: WASHI, sakura: SAKURA };
 
 const FRENCH_NAME: ExpressionSpecification = ['coalesce', ['get', 'name:fr'], ['get', 'name:latin'], ['get', 'name']];
 
@@ -59,13 +98,27 @@ function trySet(map: MLMap, id: string, prop: string, value: unknown) {
   }
 }
 
-/** Recolore le style Positron aux couleurs du thème et affiche les noms en français. */
-export function applyMapTheme(map: MLMap, mode: 'light' | 'dark') {
-  const p = WASHI[mode];
+/**
+ * Recolore le style Positron selon le thème courant (lu sur <html data-theme data-mode>)
+ * et affiche les noms en français.
+ */
+export function applyMapTheme(map: MLMap) {
+  const root = document.documentElement.dataset;
+  const theme: ThemeName = root.theme === 'sakura' ? 'sakura' : 'washi';
+  const mode = root.mode === 'dark' ? 'dark' : 'light';
+  const p = PALETTES[theme][mode];
   const layers = map.getStyle()?.layers ?? [];
   for (const layer of layers) {
     const id = layer.id;
     const l = id.toLowerCase();
+    if (id === 'route') {
+      trySet(map, id, 'line-color', p.route);
+      continue;
+    }
+    if (id === 'route-casing') {
+      trySet(map, id, 'line-color', p.textHalo);
+      continue;
+    }
     switch (layer.type) {
       case 'background':
         trySet(map, id, 'background-color', p.background);

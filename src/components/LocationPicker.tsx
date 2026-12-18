@@ -9,10 +9,9 @@ interface Props {
   value: Place | null;
   onChange: (p: Place) => void;
   onNameSuggestion?: (name: string) => void;
-  mode: 'light' | 'dark';
 }
 
-export function LocationPicker({ value, onChange, onNameSuggestion, mode }: Props) {
+export function LocationPicker({ value, onChange, onNameSuggestion }: Props) {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +76,7 @@ export function LocationPicker({ value, onChange, onNameSuggestion, mode }: Prop
       )}
       {value && (
         <>
-          <MiniMap value={value} onMove={(lat, lng) => onChange({ ...value, lat, lng })} mode={mode} />
+          <MiniMap value={value} onMove={(lat, lng) => onChange({ ...value, lat, lng })} />
           <p className="hint">
             {value.address ?? `${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}`}
             <br />
@@ -89,7 +88,7 @@ export function LocationPicker({ value, onChange, onNameSuggestion, mode }: Prop
   );
 }
 
-function MiniMap({ value, onMove, mode }: { value: Place; onMove: (lat: number, lng: number) => void; mode: 'light' | 'dark' }) {
+function MiniMap({ value, onMove }: { value: Place; onMove: (lat: number, lng: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const map = useRef<MLMap | null>(null);
   const marker = useRef<Marker | null>(null);
@@ -105,7 +104,7 @@ function MiniMap({ value, onMove, mode }: { value: Place; onMove: (lat: number, 
       attributionControl: false,
       dragRotate: false,
     });
-    m.on('load', () => applyMapTheme(m, mode));
+    m.on('load', () => applyMapTheme(m));
     const mk = new maplibregl.Marker({ draggable: true, color: '#c8402f' }).setLngLat([value.lng, value.lat]).addTo(m);
     mk.on('dragend', () => {
       const p = mk.getLngLat();

@@ -46,7 +46,8 @@ supabase/
 ### 1. Supabase
 
 1. Crée un projet gratuit sur [supabase.com](https://supabase.com).
-2. **SQL Editor** : colle et exécute `supabase/migrations/20261218000000_init.sql`.
+2. **SQL Editor** : colle et exécute `supabase/migrations/20261218000000_init.sql`,
+   puis `supabase/migrations/20261218000001_grants.sql` (droits d'accès de l'API).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');

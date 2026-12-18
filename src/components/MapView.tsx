@@ -5,6 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import Supercluster, { type ClusterProperties } from 'supercluster';
 import type { Accommodation, Activity, Category } from '../types';
 import { applyMapTheme, JAPAN_BOUNDS, MAP_STYLE_URL } from '../lib/mapStyle';
+import type { ThemeName } from '../lib/theme';
 
 export type Selection = { type: 'activity' | 'hotel'; id: string } | null;
 export type Bounds = [number, number, number, number]; // w, s, e, n
@@ -23,6 +24,7 @@ interface Props {
   showRoute: boolean;
   selected: Selection;
   mode: 'light' | 'dark';
+  theme: ThemeName;
   /** Espace occupé par le panneau (px), pour centrer correctement */
   inset: { left: number; bottom: number };
   focus: FocusRequest | null;
@@ -60,7 +62,6 @@ export function MapView(props: Props) {
 
     map.on('load', () => {
       loaded.current = true;
-      applyMapTheme(map, latest.current.mode);
       map.addSource('route', { type: 'geojson', data: emptyLine() });
       map.addLayer({
         id: 'route-casing',
@@ -76,6 +77,7 @@ export function MapView(props: Props) {
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: { 'line-color': '#c8402f', 'line-width': 3, 'line-dasharray': [2, 1.5] },
       });
+      applyMapTheme(map);
       updateRoute();
       renderMarkers();
       emitBounds();
@@ -103,11 +105,8 @@ export function MapView(props: Props) {
   // ---------- Thème clair / sombre ----------
   useEffect(() => {
     const map = mapRef.current;
-    if (map && loaded.current) {
-      applyMapTheme(map, props.mode);
-      map.setPaintProperty('route-casing', 'line-color', props.mode === 'dark' ? '#1c1916' : '#f6efe1');
-    }
-  }, [props.mode]);
+    if (map && loaded.current) applyMapTheme(map);
+  }, [props.mode, props.theme]);
 
   // ---------- Index de regroupement ----------
   useEffect(() => {
