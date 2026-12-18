@@ -50,7 +50,8 @@ supabase/
 2. **SQL Editor** : exécute dans l'ordre les fichiers de `supabase/migrations/` :
    `…000_init.sql`, `…001_grants.sql` (droits d'accès de l'API), `…002_priority.sql` (importance),
    `…003_priority_5_stars.sql` (importance sur 5 étoiles), `…004_social.sql` (villes, profils, votes,
-   suggestions, commentaires), `…005_friends.sql` (rôle ami).
+   suggestions, commentaires), `…005_friends.sql` (rôle ami),
+   `…006_quartier.sql` (catégorie « Quartier à visiter »).
 3. Déclare-toi admin (toujours dans le SQL Editor) :
    ```sql
    insert into public.admins (email) values ('ton-adresse@gmail.com');

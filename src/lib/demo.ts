@@ -12,6 +12,7 @@ const cats = [
   ['c10', 'Parc / jardin', '🌳', '#4f7f3a'],
   ['c13', 'Point de vue', '🌅', '#e06a4e'],
   ['c12', 'Onsen', '♨️', '#b5523b'],
+  ['c15', 'Quartier à visiter', '🏮', '#3d5a80'],
 ] as const;
 
 const act = (id: string, name: string, cat: string, lat: number, lng: number, route: number | null, description: string | null = null) => ({
