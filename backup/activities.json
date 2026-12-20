@@ -16,7 +16,57 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T14:07:08.395143+00:00",
-    "updated_at": "2026-12-18T14:07:08.395143+00:00"
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 2,
+    "city": "Arrondissement de Chūō",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "401a0b12-f274-4563-b2cf-d92420a28cf0",
+    "name": "Couteau en Damas",
+    "description": null,
+    "category_id": "3f7609a4-4bba-4aca-933c-f762c7094a6d",
+    "lat": 35.4818101,
+    "lng": 136.9164444,
+    "address": "平和通四丁目, 桜木町, 中野, Seki, Préfecture de Gifu, 501-3874, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/gYdvfJvuZdwosrcx6",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@japanexperience/video/7566479451379354902?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7566479451379354902"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:50:44.609121+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "Seki",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "75da3102-6c5f-41b4-ab8b-fcd5382f1d8e",
+    "name": "Arashiyama Bamboo forest",
+    "description": null,
+    "category_id": "b74309fe-00e9-43c6-972a-e86da8e7109f",
+    "lat": 35.0168187,
+    "lng": 135.6713013,
+    "address": "Chemin forestier de bambous, Sagaogurayama-Tabuchiyamachō, Arrondissement d'Ukyō, Kyoto, Préfecture de Kyoto, 616-0000, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/jrVh1XwVoSnBaC94A",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@rdm.memories/video/7412181323365797152?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7412181323365797152"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:46:07.238023+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "Kyoto",
+    "status": "approved",
+    "suggested_by": null
   },
   {
     "id": "7819d1cc-137b-4331-8c89-f5fc72d71f4d",
@@ -35,7 +85,11 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T14:13:39.402943+00:00",
-    "updated_at": "2026-12-18T14:13:39.402943+00:00"
+    "updated_at": "2026-12-18T16:16:42.796783+00:00",
+    "priority": 2,
+    "city": "Arrondissement de Minato",
+    "status": "approved",
+    "suggested_by": null
   },
   {
     "id": "7d9a4f3f-4dac-4caa-8030-3b17c77e3a30",
@@ -54,7 +108,34 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T13:48:07.819442+00:00",
-    "updated_at": "2026-12-18T13:54:37.591757+00:00"
+    "updated_at": "2026-12-18T16:16:35.151431+00:00",
+    "priority": 2,
+    "city": "Kyoto",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "9cd83c63-12f3-40bc-aadf-5d6e6f3e0439",
+    "name": "Shibuya 109",
+    "description": null,
+    "category_id": "24560954-d302-436a-9485-0850672ebbc9",
+    "lat": 35.6595771,
+    "lng": 139.698728,
+    "address": "文化村通り, Dōgenzaka 2, Dōgenzaka, Arrondissement de Shibuya, Tokyo, 150-0043, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/nii1zeMvj3x5KC7j7",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@giashin15/video/7587095458800045319?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7587095458800045319"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:27:04.522302+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "Arrondissement de Shibuya",
+    "status": "approved",
+    "suggested_by": null
   },
   {
     "id": "a140d2f1-9e21-4ddb-8e11-66a85407c79b",
@@ -73,7 +154,34 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T14:02:57.288282+00:00",
-    "updated_at": "2026-12-18T14:02:57.288282+00:00"
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 2,
+    "city": "Kyoto",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "a3d7b4c8-829e-4b6d-aef3-0a60a520aac5",
+    "name": "Kumanoimasu shrine",
+    "description": null,
+    "category_id": "b74309fe-00e9-43c6-972a-e86da8e7109f",
+    "lat": 32.8537942,
+    "lng": 131.1585205,
+    "address": "国道265号, 大字高森, 高森町, 阿蘇郡, Préfecture de Kumamoto, 869-1601, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/arXn9nAn41ACJD7V6",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@takashi.film/video/7617829548188618005?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7617829548188618005"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:45:26.260859+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "高森町",
+    "status": "approved",
+    "suggested_by": null
   },
   {
     "id": "a7253506-0f79-4f9b-9055-71b83f18f349",
@@ -92,7 +200,57 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T14:05:55.552279+00:00",
-    "updated_at": "2026-12-18T14:05:55.552279+00:00"
+    "updated_at": "2026-12-18T16:16:39.260134+00:00",
+    "priority": 2,
+    "city": "Osaka",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "ac19af88-6ef5-4ea6-aeba-092f392c7e35",
+    "name": "Kichijoji Petit Mura",
+    "description": null,
+    "category_id": "0916366e-a493-4554-9f77-1e476ccf57ea",
+    "lat": 35.7045998,
+    "lng": 139.5746884,
+    "address": "中道通り, 吉祥寺本町二丁目, 吉祥寺本町, Musashino, Tokyo, 180-0000, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/8YNsLwmVeL8isXsh8",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@wisteria_voyage/video/7593209770937453832?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7593209770937453832"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:54:42.404359+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "Musashino",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "afe1dd1e-1780-43a9-babb-a6dce873115b",
+    "name": "Ikoma sanjo amusement park",
+    "description": null,
+    "category_id": "8bdbd61c-5c60-433a-b614-652dcb278ac9",
+    "lat": 34.6792181,
+    "lng": 135.6791714,
+    "address": "Ikoma, Préfecture de Nara, 630-0288, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/beGeqM1tL23FSSMv9",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@coreyn.mp4/video/7642021622773288205?is_from_webapp=1&sender_device=pc&web_id=7675013152560252438",
+        "videoId": "7642021622773288205"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:28:48.002949+00:00",
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 3,
+    "city": "Ikoma",
+    "status": "approved",
+    "suggested_by": null
   },
   {
     "id": "d3f50f16-df4b-4249-ba11-b0c27fc659a1",
@@ -111,6 +269,33 @@
     ],
     "route_position": null,
     "created_at": "2026-12-18T13:53:42.49975+00:00",
-    "updated_at": "2026-12-18T13:53:42.49975+00:00"
+    "updated_at": "2026-12-18T17:21:26.911231+00:00",
+    "priority": 2,
+    "city": "Itoshima",
+    "status": "approved",
+    "suggested_by": null
+  },
+  {
+    "id": "df268a09-a9ec-42a4-ac34-ba3278459c9f",
+    "name": "Torii gates",
+    "description": null,
+    "category_id": "0916366e-a493-4554-9f77-1e476ccf57ea",
+    "lat": 34.9670429,
+    "lng": 135.7746595,
+    "address": "1000 portes Torii, 深草石峰寺山町, Arrondissement de Fushimi, Kyoto, Préfecture de Kyoto, 612-0807, Japon",
+    "google_maps_url": "https://maps.app.goo.gl/5TokooM4DD2bZBTC6",
+    "tiktoks": [
+      {
+        "url": "https://www.tiktok.com/@cinematic.japan1/video/7639059355576438024?q=japon%20kyoto%20Torii%20gates&t=1795806985479",
+        "videoId": "7639059355576438024"
+      }
+    ],
+    "route_position": null,
+    "created_at": "2026-12-18T16:29:36.12505+00:00",
+    "updated_at": "2026-12-18T16:29:36.12505+00:00",
+    "priority": 3,
+    "city": "Kyoto",
+    "status": "approved",
+    "suggested_by": null
   }
 ]

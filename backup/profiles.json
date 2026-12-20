@@ -1,0 +1,23 @@
+[
+  {
+    "id": "34fc0069-7ba3-4655-accd-4a51cba3100c",
+    "name": "jacky lam",
+    "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocKyEHgL3YOZ_VOf7li01dHcaRiZZ3hIUDxXhuD3VFAuIYMkBFg=s96-c",
+    "updated_at": "2026-12-18T17:07:21.622562+00:00",
+    "is_friend": false
+  },
+  {
+    "id": "457724ad-e259-417e-92cc-6a7e9d3ede12",
+    "name": "Elias PODER",
+    "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocIhV6ZK8cbkc2onsOw0JHUZAI37Y31yNa856f_QDC20b5Btvg=s96-c",
+    "updated_at": "2026-12-19T19:16:29.01019+00:00",
+    "is_friend": false
+  },
+  {
+    "id": "7891dc8a-dafc-48f2-9fb2-1f763ae775e3",
+    "name": "Elias Poder",
+    "avatar_url": "https://lh3.googleusercontent.com/a/ACg8ocJWaCK2v-wpbUFQgroAXuUwN4Egc3aALoSerIg_OBxUrrmC4lI=s96-c",
+    "updated_at": "2026-12-19T19:16:19.161488+00:00",
+    "is_friend": false
+  }
+]

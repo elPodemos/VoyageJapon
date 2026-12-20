@@ -32,6 +32,14 @@
     "created_at": "2026-12-18T13:05:52.645904+00:00"
   },
   {
+    "id": "137ee6e5-982f-40f4-8804-85fb4e47521e",
+    "name": "Quartier à visiter",
+    "emoji": "🏮",
+    "color": "#3d5a80",
+    "sort_order": 16,
+    "created_at": "2026-12-18T16:53:44.291125+00:00"
+  },
+  {
     "id": "166f21f7-b9d9-4d3f-81c4-09c40a5404a4",
     "name": "Onsen",
     "emoji": "♨️",
